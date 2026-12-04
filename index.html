@@ -3,2375 +3,946 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NetCrimp Pro: Wire the World — RJ45 Termination Simulator</title>
+  <title>Packet Panic: Network Device Rescue</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --mat-bg: #11161d;
-      --mat-grid: rgba(56, 189, 248, 0.06);
-      --panel-bg: #1a222d;
-      --border-subtle: rgba(148, 163, 184, 0.16);
-    }
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono & Playfair Display for Certificate -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,700;1,600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          animation: {
+            'float': 'float 3s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 2s infinite',
+            'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
+            'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 0 15px rgba(56, 189, 248, 0.3)' },
+              '50%': { boxShadow: '0 0 28px rgba(56, 189, 248, 0.65)' },
+            },
+            shake: {
+              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(6px, 0, 0)' },
+            },
+            pop: {
+              '0%': { transform: 'scale(0.9)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #0b0f14;
-      color: #e2e8f0;
-      user-select: none;
+      background-color: #090d16;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.14) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.10) 0px, transparent 50%);
+      color: #f1f5f9;
+      min-height: 100vh;
       overflow-x: hidden;
     }
 
-    .font-mono-tech {
-      font-family: 'JetBrains Mono', monospace;
+    /* Subtle cyber grid background */
+    .bg-cyber-grid {
+      background-size: 36px 36px;
+      background-image: 
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
     }
 
-    .font-cert-serif {
-      font-family: 'Cinzel', 'Playfair Display', serif;
+    /* Packet traveling animation */
+    @keyframes travelPacket {
+      0% { left: 10%; opacity: 0; transform: scale(0.7); }
+      15% { opacity: 1; transform: scale(1); }
+      85% { opacity: 1; transform: scale(1); }
+      100% { left: 86%; opacity: 0; transform: scale(0.7); }
     }
 
-    /* Anti-static ESD Workbench Mat */
-    .esd-mat {
-      background-color: var(--mat-bg);
-      background-image:
-        linear-gradient(to right, var(--mat-grid) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--mat-grid) 1px, transparent 1px),
-        radial-gradient(circle at 50% 45%, rgba(14, 165, 233, 0.08), transparent 70%);
-      background-size: 28px 28px, 28px 28px, 100% 100%;
-      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.75);
+    .packet-dot {
+      animation: travelPacket 2.2s linear infinite;
     }
 
-    /* Striped Wire Patterns */
-    .wire-wo { background: repeating-linear-gradient(-45deg, #f8fafc, #f8fafc 6px, #f97316 6px, #f97316 12px); }
-    .wire-o  { background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%); }
-    .wire-wg { background: repeating-linear-gradient(-45deg, #f8fafc, #f8fafc 6px, #16a34a 6px, #16a34a 12px); }
-    .wire-g  { background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); }
-    .wire-wb { background: repeating-linear-gradient(-45deg, #f8fafc, #f8fafc 6px, #2563eb 6px, #2563eb 12px); }
-    .wire-b  { background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%); }
-    .wire-wbr{ background: repeating-linear-gradient(-45deg, #f8fafc, #f8fafc 6px, #92400e 6px, #92400e 12px); }
-    .wire-br { background: linear-gradient(180deg, #a16207 0%, #713f12 100%); }
-
-    /* Tactile Tool Button */
-    .tool-btn {
-      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 4px 0 #090d12, 0 6px 14px rgba(0,0,0,0.45);
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
     }
-    .tool-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 0 #090d12, 0 10px 18px rgba(0,0,0,0.55);
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
     }
-    .tool-btn:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #090d12;
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
     }
-    .tool-btn.active-tool {
-      border-color: #38bdf8;
-      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 4px 0 #090d12;
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
     }
 
-    /* Wire Slot Pill */
-    .wire-slot {
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    /* Device button styling */
+    .device-card {
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
-    .wire-slot:hover {
-      transform: scale(1.02);
+    .device-card:hover:not(:disabled) {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(56, 189, 248, 0.35);
+      border-color: rgba(56, 189, 248, 0.6);
     }
-    .wire-slot.selected-wire {
-      box-shadow: 0 0 0 2px #facc15, 0 0 16px rgba(250, 204, 21, 0.45);
-      transform: scale(1.03);
-    }
-
-    /* LED Glows */
-    .led-green-on { background-color: #22c55e; box-shadow: 0 0 10px #22c55e, 0 0 20px rgba(34, 197, 94, 0.65); }
-    .led-red-on   { background-color: #ef4444; box-shadow: 0 0 10px #ef4444, 0 0 20px rgba(239, 68, 68, 0.65); }
-    .led-amber-on { background-color: #f59e0b; box-shadow: 0 0 10px #f59e0b, 0 0 20px rgba(245, 158, 11, 0.65); }
-
-    @keyframes targetPulse {
-      0%, 100% { opacity: 0.65; }
-      50% { opacity: 1; }
-    }
-    .animate-target {
-      animation: targetPulse 1.6s infinite ease-in-out;
-    }
-
-    @keyframes stormFlash {
-      0%, 92%, 100% { opacity: 0; }
-      94% { opacity: 0.25; }
-      96% { opacity: 0.05; }
-      98% { opacity: 0.35; }
-    }
-    .storm-overlay {
-      animation: stormFlash 7s infinite;
-      pointer-events: none;
-    }
-
-    /* Print Styles for Official Certificate */
-    @media print {
-      body * {
-        visibility: hidden !important;
-      }
-      #print-certificate-area, #print-certificate-area * {
-        visibility: visible !important;
-      }
-      #print-certificate-area {
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100vw !important;
-        height: 100vh !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        background: #ffffff !important;
-        z-index: 99999 !important;
-      }
-      #print-certificate-img {
-        max-width: 100% !important;
-        max-height: 100% !important;
-        object-fit: contain !important;
-      }
+    .device-card:active:not(:disabled) {
+      transform: translateY(-1px);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="bg-cyber-grid font-sans antialiased selection:bg-sky-500 selection:text-white flex flex-col">
 
-  <!-- Hidden Print Container -->
-  <div id="print-certificate-area" class="hidden">
-    <img id="print-certificate-img" alt="Master Cabler Certificate" />
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-800 border border-sky-500/50 text-slate-100 px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+      <span id="toastIcon" class="text-xl">✨</span>
+      <span id="toastMessage" class="text-sm font-medium">Notification</span>
+    </div>
   </div>
 
-  <!-- TOP TELEMETRY & WORK ORDER BAR -->
-  <header class="bg-[#131922] border-b border-slate-800 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 z-20">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20 border border-sky-400/30">
-        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8m-8 4h8m-4 4v5m-5-5h10a2 2 0 002-2V6a2 2 0 00-2-2H7a2 2 0 00-2 2v7a2 2 0 002 2z"/>
-        </svg>
-      </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="font-bold text-sm sm:text-lg tracking-tight text-white">NetCrimp <span class="text-sky-400">PRO</span></h1>
-          <span id="rank-badge" class="text-[10px] sm:text-[11px] font-mono-tech uppercase px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">Apprentice Tech</span>
+  <!-- Top Navigation Header -->
+  <header class="w-full border-b border-slate-800/80 bg-slate-900/75 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="confirmResetToHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/25">
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+          </svg>
         </div>
-        <p class="text-[11px] text-slate-400 hidden sm:block">Wire the World • <span id="header-tech-name" class="text-slate-200 font-medium">Alex Rivera</span></p>
-      </div>
-    </div>
-
-    <!-- Active Chapter / Work Order Spec Pill -->
-    <div class="flex items-center gap-2 sm:gap-4 bg-[#0d1218] border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-inner">
-      <div>
-        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-          <span id="wo-chapter-tag" class="text-amber-400 font-mono-tech">CHAPTER 1/6</span> • <span id="wo-number" class="text-sky-400 font-mono-tech">#WO-101</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="wo-title" class="text-xs sm:text-sm font-bold text-white">Bayside Dental Clinic</span>
-          <span id="wo-ends-badge" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">1 END</span>
-        </div>
-      </div>
-      <div class="h-7 w-px bg-slate-800"></div>
-      <div class="text-right">
-        <div class="text-[10px] uppercase tracking-wider text-slate-400">Target Spec</div>
-        <div id="wo-spec-detail" class="text-xs font-mono-tech font-bold text-emerald-400">END A: T568B</div>
-      </div>
-    </div>
-
-    <!-- Score, Timer, Campaign Map & Certificate Controls -->
-    <div class="flex items-center gap-1.5 sm:gap-2.5">
-      <div class="hidden lg:flex items-center gap-3 bg-[#0d1218] px-3 py-1.5 rounded-xl border border-slate-800 font-mono-tech text-xs">
         <div>
-          <span class="text-slate-400">SCORE</span>
-          <span id="score-display" class="ml-1 font-bold text-amber-400">0</span>
-        </div>
-        <div class="h-4 w-px bg-slate-800"></div>
-        <div>
-          <span class="text-slate-400">TIME</span>
-          <span id="timer-display" class="ml-1 font-bold text-sky-300">00:00</span>
+          <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-white leading-none">
+            Packet <span class="text-sky-400">Panic</span>
+          </h1>
+          <p class="text-[11px] font-mono text-slate-400 tracking-wider uppercase">Network Rescue Desk</p>
         </div>
       </div>
 
-      <button onclick="openCampaignMap()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition">
-        <span>🗺️</span>
-        <span class="hidden sm:inline">Campaign Map</span>
-      </button>
+      <!-- Controls: Field Manual & Audio Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="openManualBtn" onclick="toggleManualModal(true)" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition shadow-sm">
+          <span>📘</span>
+          <span class="hidden sm:inline">Device Field Manual</span>
+          <span class="sm:hidden">Cheat Sheet</span>
+        </button>
 
-      <button id="header-cert-btn" onclick="openCertificateModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 transition" title="View & Download Official Completion Certificate">
-        <span>🏅</span>
-        <span id="header-cert-label">Certificate</span>
-      </button>
-
-      <button onclick="togglePinoutModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 flex items-center gap-1 transition">
-        <span>📋</span>
-        <span class="hidden sm:inline">Pinouts</span>
-      </button>
+        <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound Effects" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- LIVE FIELD RADIO COMMS TICKER -->
-  <div class="bg-[#0e1520] border-b border-slate-800/90 px-4 py-2">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div id="comms-avatar" class="w-9 h-9 rounded-full bg-slate-800 border border-sky-500/40 flex items-center justify-center shrink-0 overflow-hidden">
-          <!-- Character SVG injected -->
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="comms-speaker" class="text-[11px] font-mono-tech font-bold uppercase tracking-wider text-sky-400">MR. AUNG KYAW SOE • SENIOR FIELD LEAD</span>
-            <span id="hazard-pill" class="hidden text-[10px] font-mono-tech px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">⚡ 90W PoE++ LIVE LINE</span>
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+
+    <!-- ==================== 1. START SCREEN ==================== -->
+    <section id="startScreen" class="max-w-3xl mx-auto w-full animate-pop">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+        <!-- Decorative Top Glow -->
+        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-sky-400 via-indigo-500 to-emerald-400"></div>
+
+        <div class="flex flex-col md:flex-row items-center gap-6 mb-8">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-tr from-sky-500/20 to-purple-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 animate-float">
+            <svg class="w-14 h-14 text-sky-400" viewBox="0 0 64 64" fill="none">
+              <rect x="8" y="14" width="48" height="14" rx="4" stroke="currentColor" stroke-width="3" fill="#0f172a"/>
+              <circle cx="16" cy="21" r="2.5" fill="#10b981"/>
+              <circle cx="24" cy="21" r="2.5" fill="#38bdf8"/>
+              <rect x="36" y="19" width="14" height="4" rx="2" fill="#64748b"/>
+              <rect x="8" y="36" width="48" height="14" rx="4" stroke="#a855f7" stroke-width="3" fill="#0f172a"/>
+              <circle cx="16" cy="43" r="2.5" fill="#f59e0b"/>
+              <circle cx="24" cy="43" r="2.5" fill="#10b981"/>
+              <path d="M32 28V36" stroke="#38bdf8" stroke-width="3" stroke-dasharray="2 2"/>
+            </svg>
           </div>
-          <p id="comms-message" class="text-xs text-slate-200 truncate sm:whitespace-normal">"Welcome to Hornbill Myanmar! Let's get Bayside Dental's exam room back online cleanly."</p>
-        </div>
-      </div>
 
-      <button onclick="openBriefingModal()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] font-mono-tech text-slate-300 border border-slate-700 transition">
-        Dispatch Brief
-      </button>
-    </div>
-  </div>
-
-  <!-- PROGRESS STEPPER BAR -->
-  <div class="bg-[#0f141c] border-b border-slate-800/90 px-4 py-2">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 overflow-x-auto">
-      <div class="flex items-center gap-1.5 sm:gap-2 text-xs font-medium min-w-max" id="step-indicators">
-        <!-- Populated dynamically -->
-      </div>
-
-      <!-- End Selector for Dual-End Jobs -->
-      <div id="end-switcher" class="hidden items-center gap-1.5 bg-slate-900 p-1 rounded-lg border border-slate-700/80 text-xs">
-        <span class="text-slate-400 px-1.5 font-mono-tech">CABLE END:</span>
-        <span id="end-a-pill" class="px-2 py-0.5 rounded font-mono-tech font-bold bg-sky-500 text-slate-950">END A</span>
-        <span id="end-b-pill" class="px-2 py-0.5 rounded font-mono-tech text-slate-400">END B</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAIN WORKBENCH AREA -->
-  <main id="main-workbench" class="flex-1 esd-mat relative flex flex-col justify-between p-3 sm:p-5 overflow-hidden">
-    <!-- Storm Lightning Overlay (Active in Chapter 4) -->
-    <div id="storm-fx" class="hidden fixed inset-0 bg-sky-200 storm-overlay z-10"></div>
-
-    <!-- Status Banner / Contextual Coaching Prompt -->
-    <div class="max-w-5xl w-full mx-auto mb-3 flex flex-col sm:flex-row items-center justify-between gap-2 bg-[#161e29]/90 backdrop-blur border border-slate-700/70 rounded-xl px-4 py-2.5 shadow-lg z-10">
-      <div class="flex items-center gap-3">
-        <span id="step-badge" class="px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30 font-mono-tech text-xs font-bold">STEP 1/6</span>
-        <div>
-          <h2 id="instruction-title" class="text-sm sm:text-base font-bold text-white">Strip Outer Cat6 Jacket</h2>
-          <p id="instruction-desc" class="text-xs text-slate-300">Select the <span class="text-amber-300 font-semibold">Rotary Cable Stripper</span> and click on the cable jacket at the target cut mark.</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="resetCurrentCable()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 hover:border-rose-700/60 text-xs font-medium transition">
-          Scrap &amp; Cut Fresh End
-        </button>
-      </div>
-    </div>
-
-    <!-- INTERACTIVE WORKSPACE STAGE -->
-    <div id="workbench-stage" class="max-w-5xl w-full mx-auto flex-1 flex flex-col items-center justify-center relative my-1 z-10">
-      <div id="cable-assembly-container" class="w-full bg-[#131a24]/85 border border-slate-800/90 rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden">
-        <!-- Ruler Overlay at Top -->
-        <div class="w-full h-6 border-b border-slate-700/70 mb-4 flex items-end justify-between px-4 text-[10px] font-mono-tech text-slate-500 select-none">
-          <span>0.0"</span>
-          <span>0.5"</span>
-          <span>1.0"</span>
-          <span class="text-sky-400/80">1.25" (STRIP LINE)</span>
-          <span>1.75"</span>
-          <span>2.25"</span>
-          <span>2.75" (TIP)</span>
-        </div>
-
-        <!-- DYNAMIC VISUAL VIEWPORT -->
-        <div id="visual-bench-content" class="min-h-[250px] sm:min-h-[285px] flex flex-col items-center justify-center relative">
-          <!-- Injected by renderWorkbench() -->
-        </div>
-
-        <!-- Blade Depth / Stripper Calibration Bar (Visible in Step 1) -->
-        <div id="stripper-calibration" class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-center gap-4">
-          <div class="flex items-center gap-2 text-xs">
-            <span class="text-slate-400 font-medium">Blade Depth:</span>
-            <input id="blade-depth-slider" type="range" min="1" max="10" value="5" class="w-32 sm:w-44 accent-sky-400 cursor-pointer" oninput="updateBladeDepthLabel(this.value)">
-            <span id="blade-depth-val" class="font-mono-tech text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">5 — Optimal (Jacket Only)</span>
-          </div>
-          <div id="calibration-tip" class="text-[11px] text-slate-400">
-            Tip: Depth <span class="text-slate-200 font-mono-tech">4–6</span> scores cleanly. <span class="text-rose-400 font-mono-tech">8+</span> nicks copper insulation!
+          <div class="text-center md:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-mono mb-3">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              IT EMERGENCY HOTLINE • 12 TICKETS OPEN
+            </div>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight mb-2">
+              Packet Panic: <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-emerald-400">Network Device Rescue</span>
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              The office network is melting down, Karen's cable is 150 meters long, and hackers are knocking on Port 22! Diagnose 12 hilarious IT disasters and deploy the right hardware to earn your official certificate.
+            </p>
           </div>
         </div>
+
+        <!-- Learner Registration Card -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 sm:p-6 mb-6">
+          <label for="learnerNameInput" class="block text-sm font-semibold text-slate-200 mb-2">
+            🧑‍💻 Enter Your Full Name <span class="text-rose-400">*</span>
+            <span class="text-xs font-normal text-slate-400 block sm:inline sm:ml-2">(Printed on your official completion certificate)</span>
+          </label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input 
+              type="text" 
+              id="learnerNameInput" 
+              maxlength="40"
+              placeholder="e.g., Alex Morgan" 
+              class="flex-1 bg-slate-900 border border-slate-700 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 rounded-xl px-4 py-3.5 text-white placeholder-slate-500 font-medium outline-none transition"
+            />
+            <button 
+              id="startGameBtn"
+              onclick="startGame()" 
+              class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-display font-bold text-base shadow-lg shadow-sky-500/25 transition transform hover:scale-[1.02] active:scale-[0.99] flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            >
+              <span>Start Shift</span>
+              <span>🚀</span>
+            </button>
+          </div>
+          <p id="nameErrorMsg" class="text-rose-400 text-xs mt-2 hidden">⚠️ Please enter your name so we know who to put on the certificate!</p>
+        </div>
+
+        <!-- Quick Preview of the 6 Devices -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 text-center">
+          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2.5">
+            <div class="text-lg mb-0.5">📡</div>
+            <div class="text-xs font-semibold text-slate-200">Repeater</div>
+            <div class="text-[10px] font-mono text-sky-400">Layer 1</div>
+          </div>
+          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2.5">
+            <div class="text-lg mb-0.5">📢</div>
+            <div class="text-xs font-semibold text-slate-200">Hub</div>
+            <div class="text-[10px] font-mono text-sky-400">Layer 1</div>
+          </div>
+          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2.5">
+            <div class="text-lg mb-0.5">🔀</div>
+            <div class="text-xs font-semibold text-slate-200">Switch</div>
+            <div class="text-[10px] font-mono text-emerald-400">Layer 2</div>
+          </div>
+          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2.5">
+            <div class="text-lg mb-0.5">🌐</div>
+            <div class="text-xs font-semibold text-slate-200">Router</div>
+            <div class="text-[10px] font-mono text-purple-400">Layer 3</div>
+          </div>
+          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2.5">
+            <div class="text-lg mb-0.5">🛡️</div>
+            <div class="text-xs font-semibold text-slate-200">Firewall</div>
+            <div class="text-[10px] font-mono text-rose-400">Layer 3–7</div>
+          </div>
+          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2.5">
+            <div class="text-lg mb-0.5">📶</div>
+            <div class="text-xs font-semibold text-slate-200">Access Point</div>
+            <div class="text-[10px] font-mono text-amber-400">Layer 1–2</div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- BOTTOM TECHNICIAN TOOLBELT -->
-    <div class="max-w-5xl w-full mx-auto mt-3 z-10">
-      <div class="bg-[#141b24]/95 border border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-xl flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2" id="toolbelt-buttons">
-          <button id="tool-stripper" onclick="selectTool('stripper')" class="tool-btn active-tool flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-semibold text-white">
-            <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">✂</span>
-            <span>1. Jacket Stripper</span>
+    <!-- ==================== 2. GAMEPLAY SCREEN ==================== -->
+    <section id="gameScreen" class="hidden w-full max-w-5xl mx-auto">
+      
+      <!-- Top HUD Bar -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 mb-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center font-display font-bold text-sky-400">
+            <span id="questionNumberHud">1</span><span class="text-slate-500 text-xs">/12</span>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Technician on Duty</div>
+            <div id="hudLearnerName" class="text-sm font-bold text-white truncate max-w-[150px] sm:max-w-[220px]">Engineer</div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="flex-1 min-w-[160px] max-w-xs hidden md:block">
+          <div class="flex justify-between text-xs text-slate-400 mb-1">
+            <span>Shift Progress</span>
+            <span id="progressPercentText">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBarFill" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Score & Streak -->
+        <div class="flex items-center gap-3 sm:gap-5">
+          <div class="text-right">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-mono">Streak</div>
+            <div id="streakDisplay" class="text-sm sm:text-base font-bold text-amber-400">🔥 0x</div>
+          </div>
+          <div class="h-8 w-px bg-slate-800"></div>
+          <div class="text-right">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-mono">Score</div>
+            <div id="scoreDisplay" class="text-lg sm:text-xl font-display font-bold text-emerald-400">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket / Scenario Card -->
+      <div id="scenarioCard" class="bg-slate-900/95 border border-slate-800 rounded-3xl p-5 sm:p-8 mb-6 shadow-2xl relative overflow-hidden">
+        <!-- Ticket Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-400 font-mono text-xs font-bold">
+              TICKET #<span id="ticketId">1042</span>
+            </span>
+            <span id="ticketDepartment" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs font-medium">
+              🏢 Warehouse Floor
+            </span>
+          </div>
+          <span id="ticketUrgency" class="text-xs font-mono text-amber-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            PRIORITY: HIGH PANIC
+          </span>
+        </div>
+
+        <!-- Scenario Content & Live Packet Visualizer -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-8">
+            <div class="flex items-start gap-4">
+              <div id="callerAvatar" class="w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-3xl shrink-0 shadow-inner">
+                👩‍💼
+              </div>
+              <div>
+                <div id="callerName" class="text-xs font-mono uppercase tracking-wider text-sky-400 mb-1">
+                  Karen from Logistics says:
+                </div>
+                <h3 id="scenarioText" class="text-lg sm:text-xl font-semibold text-white leading-snug mb-3">
+                  "My Ethernet cable runs 150 meters across the warehouse and the signal is dying of exhaustion halfway there!"
+                </h3>
+                <div id="scenarioClue" class="inline-flex items-center gap-2 text-xs text-slate-400 bg-slate-950/70 border border-slate-800/80 px-3 py-1.5 rounded-lg">
+                  <span>💡</span>
+                  <span id="clueText">Hint: Needs signal regeneration beyond 100m copper limit.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Animated Topology Mini-Diagram -->
+          <div class="lg:col-span-4 bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center relative h-32">
+            <div class="text-[10px] font-mono text-slate-500 uppercase tracking-widest mb-3">Live Network Path</div>
+            <div class="w-full flex items-center justify-between px-3 relative">
+              <!-- Left Node -->
+              <div class="z-10 flex flex-col items-center">
+                <div id="leftNodeIcon" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-lg">💻</div>
+                <span id="leftNodeLabel" class="text-[10px] font-mono text-slate-400 mt-1">Source</span>
+              </div>
+
+              <!-- Cable Line -->
+              <div class="flex-1 h-1 bg-slate-800 mx-2 relative rounded-full overflow-hidden">
+                <div id="packetLineGlow" class="absolute inset-0 bg-gradient-to-r from-sky-500/40 via-amber-400/60 to-rose-500/40"></div>
+              </div>
+
+              <!-- Mystery Device Box -->
+              <div id="mysterySlot" class="z-10 w-12 h-12 rounded-xl border-2 border-dashed border-sky-400/70 bg-sky-500/10 flex items-center justify-center text-sky-400 font-display font-bold text-lg shadow-lg">
+                ?
+              </div>
+
+              <!-- Cable Line 2 -->
+              <div class="flex-1 h-1 bg-slate-800 mx-2 relative rounded-full"></div>
+
+              <!-- Right Node -->
+              <div class="z-10 flex flex-col items-center">
+                <div id="rightNodeIcon" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-lg">🌐</div>
+                <span id="rightNodeLabel" class="text-[10px] font-mono text-slate-400 mt-1">Target</span>
+              </div>
+
+              <!-- Animated Moving Packet -->
+              <div id="animatedPacket" class="packet-dot absolute top-4 w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24] z-20"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prompt Label -->
+      <div class="flex items-center justify-between mb-3 px-1">
+        <span class="text-xs sm:text-sm font-semibold text-slate-300 uppercase tracking-wider font-mono">
+          👇 Select the best network device to deploy:
+        </span>
+        <span class="text-xs text-slate-400 hidden sm:inline">Click a device card below</span>
+      </div>
+
+      <!-- 6 Interactive Device Selection Cards -->
+      <div id="deviceGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 mb-6">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Immediate Feedback Drawer / Panel -->
+      <div id="feedbackPanel" class="hidden rounded-2xl p-5 sm:p-6 border shadow-2xl transition-all animate-pop">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div id="feedbackIcon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0">
+              ✅
+            </div>
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <h4 id="feedbackTitle" class="font-display font-bold text-lg text-white">Spot On!</h4>
+                <span id="feedbackPointsBadge" class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300">+100 PTS</span>
+              </div>
+              <p id="feedbackExplanation" class="text-sm text-slate-200 leading-relaxed">
+                Explanation goes here.
+              </p>
+            </div>
+          </div>
+
+          <button id="nextQuestionBtn" onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-white text-slate-950 hover:bg-sky-100 font-display font-bold text-sm shadow-lg transition transform hover:scale-105 shrink-0 cursor-pointer">
+            Next Ticket →
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 3. COMPLETION & CERTIFICATE SCREEN ==================== -->
+    <section id="resultScreen" class="hidden max-w-4xl mx-auto w-full animate-pop">
+      <div class="bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl text-center relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-500"></div>
+
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold mb-3">
+          🎉 ALL 12 NETWORK TICKETS RESOLVED!
+        </div>
+
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-2">
+          Shift Complete, <span id="resultPlayerName" class="text-sky-400">Engineer</span>!
+        </h2>
+        <p id="resultRankSubtitle" class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-6">
+          You survived Packet Panic and proved your mastery of network hardware selection.
+        </p>
+
+        <!-- Stats Summary Pills -->
+        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-8">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-xs font-mono text-slate-400 uppercase">Final Score</div>
+            <div id="finalScoreStat" class="font-display text-2xl sm:text-3xl font-bold text-emerald-400">1200</div>
+          </div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-xs font-mono text-slate-400 uppercase">Accuracy</div>
+            <div id="finalAccuracyStat" class="font-display text-2xl sm:text-3xl font-bold text-sky-400">100%</div>
+          </div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-xs font-mono text-slate-400 uppercase">Rank Earned</div>
+            <div id="finalRankStat" class="font-display text-sm sm:text-base font-bold text-amber-400 mt-1.5 leading-tight">Packet Wizard</div>
+          </div>
+        </div>
+
+        <!-- Edit Name Inline Option (In case of typo before downloading) -->
+        <div class="max-w-md mx-auto mb-5 flex items-center justify-center gap-2">
+          <span class="text-xs text-slate-400">Certificate Name:</span>
+          <input 
+            type="text" 
+            id="certEditNameInput" 
+            maxlength="40"
+            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1 text-xs text-white focus:border-sky-400 outline-none"
+            oninput="updateCertificateName(this.value)"
+          />
+          <span class="text-[11px] text-slate-500">(Live updates)</span>
+        </div>
+
+        <!-- High-Res HTML5 Canvas Certificate Preview -->
+        <div class="max-w-3xl mx-auto mb-7 rounded-2xl overflow-hidden border-2 border-amber-500/40 shadow-[0_0_40px_rgba(245,158,11,0.15)] bg-slate-950">
+          <canvas id="certificateCanvas" width="1200" height="850" class="w-full h-auto block"></canvas>
+        </div>
+
+        <!-- Action Buttons: Download, Share, Play Again -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <button onclick="downloadCertificate()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-display font-bold text-base shadow-lg shadow-emerald-500/25 transition transform hover:scale-[1.02] flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download Certificate (PNG)</span>
           </button>
 
-          <button id="tool-untwist" onclick="selectTool('untwist')" class="tool-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-semibold text-white">
-            <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center">🖐</span>
-            <span>2. Untwist &amp; Order</span>
+          <button onclick="shareCertificate()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-display font-bold text-base shadow-lg shadow-sky-500/25 transition transform hover:scale-[1.02] flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            <span>Share Achievement</span>
           </button>
 
-          <button id="tool-cutter" onclick="selectTool('cutter')" class="tool-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-semibold text-white">
-            <span class="w-6 h-6 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center">📐</span>
-            <span>3. Flush Cutters</span>
-          </button>
-
-          <button id="tool-plug" onclick="selectTool('plug')" class="tool-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-semibold text-white">
-            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">🔌</span>
-            <span>4. RJ45 Plug</span>
-          </button>
-
-          <button id="tool-crimper" onclick="selectTool('crimper')" class="tool-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-semibold text-white">
-            <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">⚡</span>
-            <span>5. Ratchet Crimper</span>
+          <button onclick="restartGame()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-display font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>🔄 Play Again</span>
           </button>
         </div>
 
-        <div id="primary-action-area" class="flex items-center gap-2"></div>
+        <!-- Quick Copyable Share Text Box -->
+        <div class="mt-6 max-w-xl mx-auto bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3 text-left">
+          <p id="shareTextPreview" class="text-xs text-slate-400 truncate font-mono">
+            I just earned my Network Device Mastery Certificate in Packet Panic under Lecturer Mr. Tin Htoo Zaw!
+          </p>
+          <button onclick="copyShareText()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs font-semibold shrink-0 transition cursor-pointer">
+            Copy Text
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
+
   </main>
 
-  <!-- TOAST NOTIFICATION BANNER -->
-  <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL 1: DISPATCH BRIEFING & TECHNICIAN IDENTITY REGISTRATION           -->
-  <!-- ======================================================================= -->
-  <div id="briefing-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-40 flex items-center justify-center p-4">
-    <div class="bg-[#151d28] border border-slate-700/90 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl overflow-y-auto max-h-[92vh]">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-        <div class="flex items-center gap-2.5">
-          <span class="px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 font-mono-tech text-xs font-bold" id="brief-chapter-badge">CHAPTER 1 OF 6</span>
-          <span class="text-xs font-mono-tech text-slate-400" id="brief-wo-id">#WO-101</span>
-        </div>
-        <button onclick="closeBriefingModal()" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800">Skip Brief ✕</button>
-      </div>
-
-      <!-- Technician Profile Input Bar (Always accessible on Dispatch) -->
-      <div class="bg-[#0d1219] border border-slate-800 rounded-xl p-3.5 mb-4">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-400 font-bold">🪪 Field Technician Credential Profile</span>
-          <span class="text-[10px] text-slate-400">Appears on your Official Completion Certificate</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Technician Full Name</label>
-            <input id="brief-name-input" type="text" maxlength="34" placeholder="Enter your full name..."
-              oninput="syncTechnicianIdentity(this.value, null)"
-              class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none text-sm font-semibold text-white" />
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Field Callsign / Badge ID</label>
-            <input id="brief-badge-input" type="text" maxlength="20" placeholder="NCP-2026-8842"
-              oninput="syncTechnicianIdentity(null, this.value)"
-              class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none text-sm font-mono-tech text-sky-300" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Story Dispatch Content -->
-      <div class="flex flex-col sm:flex-row items-start gap-4 bg-[#101620] border border-slate-800/90 rounded-xl p-4 mb-4">
-        <div id="brief-portrait" class="w-16 h-16 rounded-2xl bg-slate-800 border-2 border-sky-500/40 shrink-0 overflow-hidden flex items-center justify-center"></div>
-        <div class="flex-1">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <h3 id="brief-title" class="text-lg font-extrabold text-white">Bayside Dental Clinic</h3>
-            <span id="brief-spec-pill" class="text-xs font-mono-tech font-bold px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">END A: T568B</span>
-          </div>
-          <div id="brief-speaker-role" class="text-xs font-mono-tech text-sky-400 mb-2">DISPATCHER: MR. AUNG KYAW SOE (SENIOR FIELD LEAD / CHIEF INSTRUCTOR)</div>
-          <p id="brief-story" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
-          <div id="brief-hazard-box" class="hidden mt-3 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200"></div>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between gap-3">
-        <button onclick="openCampaignMap()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700">
-          🗺️ View All Chapters
-        </button>
-        <button onclick="closeBriefingModal()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-sky-500/25">
-          Accept Dispatch &amp; Start Bench →
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL 2: CAMPAIGN MAP & FREE PLAY SANDBOX                                -->
-  <!-- ======================================================================= -->
-  <div id="campaign-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-40 hidden items-center justify-center p-4">
-    <div class="bg-[#151d28] border border-slate-700 rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-4">
-        <div>
-          <h3 class="text-lg font-extrabold text-white">Wire the World — Campaign Dispatch Map</h3>
-          <p class="text-xs text-slate-400">Complete all 6 chapters to unlock your Official Master Cabler Certificate.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="openCertificateModal()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center gap-1.5">
-            <span>🏅</span>
-            <span>View Certificate</span>
-          </button>
-          <button onclick="closeCampaignMap()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
-        </div>
-      </div>
-
-      <div id="campaign-chapter-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-        <!-- Populated dynamically -->
-      </div>
-
-      <!-- Free Play Sandbox Bar -->
-      <div class="bg-[#0d1219] border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div>
-          <div class="text-xs font-bold text-sky-400 uppercase font-mono-tech">🛠️ Free Play Workbench Sandbox</div>
-          <p class="text-xs text-slate-400">Practice any wiring standard without timers or story pressure.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="startSandboxOrder('T568B', ['T568B'])" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono-tech text-emerald-300 border border-slate-700">T568B Patch</button>
-          <button onclick="startSandboxOrder('T568A', ['T568A'])" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono-tech text-sky-300 border border-slate-700">T568A Patch</button>
-          <button onclick="startSandboxOrder('Crossover', ['T568A', 'T568B'])" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono-tech text-amber-300 border border-slate-700">Crossover (A↔B)</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL 3: PINOUT REFERENCE GUIDE                                         -->
-  <!-- ======================================================================= -->
-  <div id="pinout-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
-    <div class="bg-[#161e29] border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-        <div>
-          <h3 class="text-lg font-bold text-white">TIA/EIA-568 RJ45 Wiring Standards</h3>
-          <p class="text-xs text-slate-400">Pin 1 is on the LEFT when viewing the RJ45 plug with gold pins facing UP and clip facing AWAY.</p>
-        </div>
-        <button onclick="togglePinoutModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="bg-[#0f141c] border border-slate-800 rounded-xl p-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-bold text-sm text-sky-400">T568A Standard</span>
-            <span class="text-[10px] font-mono-tech text-slate-400">Residential / Gov</span>
-          </div>
-          <ol class="space-y-1.5 text-xs font-mono-tech" id="guide-t568a-list"></ol>
-        </div>
-
-        <div class="bg-[#0f141c] border border-slate-800 rounded-xl p-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-bold text-sm text-emerald-400">T568B Standard</span>
-            <span class="text-[10px] font-mono-tech text-slate-400">Commercial Default</span>
-          </div>
-          <ol class="space-y-1.5 text-xs font-mono-tech" id="guide-t568b-list"></ol>
-        </div>
-      </div>
-
-      <div class="mt-4 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 text-xs text-amber-200 flex items-start gap-2.5">
-        <span class="text-base">⚡</span>
-        <div>
-          <strong>Crossover Cable Spec:</strong> Terminate <strong>End A as T568A</strong> and <strong>End B as T568B</strong> (swaps TX and RX pairs 1–2 with 3–6).
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL 4: WORK ORDER COMPLETE / REPORT MODAL                             -->
-  <!-- ======================================================================= -->
-  <div id="result-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-[#161e29] border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl text-center">
-      <div id="result-icon" class="w-16 h-16 rounded-2xl mx-auto mb-3 flex items-center justify-center text-3xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">✓</div>
-      <h3 id="result-title" class="text-xl font-extrabold text-white">Certification Passed!</h3>
-      <p id="result-subtitle" class="text-xs text-slate-400 mt-1">Fluke Continuity &amp; Wiremap Verified 100%.</p>
-
-      <div id="result-breakdown" class="my-4 bg-[#0e131a] border border-slate-800 rounded-xl p-3.5 text-left space-y-2 text-xs font-mono-tech"></div>
-
-      <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
-        <button id="result-retry-btn" onclick="retryCurrentOrder()" class="hidden px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700">
-          Re-Terminate Cable
-        </button>
-        <button id="result-cert-btn" onclick="closeResultAndOpenCert()" class="hidden px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/25">
-          🏅 Claim Official Certificate
-        </button>
-        <button id="result-next-btn" onclick="nextWorkOrder()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-sky-500/25">
-          Next Chapter →
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL 5: OFFICIAL MASTER CABLER COMPLETION CERTIFICATE (CANVAS + SHARE) -->
-  <!-- ======================================================================= -->
-  <div id="certificate-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-[#131a24] border border-slate-700/90 rounded-2xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl my-auto">
-
-      <!-- Modal Top Header -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5 mb-4">
+  <!-- ==================== FIELD MANUAL MODAL (CHEAT SHEET) ==================== -->
+  <div id="manualModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl animate-pop">
+      <div class="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl">🏅</div>
+          <span class="text-2xl">📘</span>
           <div>
-            <div class="flex items-center gap-2">
-              <h3 class="text-base sm:text-lg font-extrabold text-white">Official Master Cabler Certification</h3>
-              <span id="cert-status-badge" class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">VERIFIED CREDENTIAL</span>
-            </div>
-            <p class="text-xs text-slate-400">Personalize your name below — the high-resolution certificate updates live in real time.</p>
+            <h3 class="font-display font-bold text-xl text-white">IT Rescue Field Manual</h3>
+            <p class="text-xs text-slate-400">Quick reference guide to the 6 core network devices</p>
           </div>
         </div>
-        <button onclick="closeCertificateModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+        <button onclick="toggleManualModal(false)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold transition cursor-pointer">
+          ✕
+        </button>
       </div>
 
-      <!-- Live Customization Controls -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#0c1118] border border-slate-800 rounded-xl p-3.5 mb-4">
-        <div class="sm:col-span-2">
-          <label class="block text-[11px] font-mono-tech uppercase text-amber-400 mb-1">Recipient Full Name (Live Preview)</label>
-          <input id="cert-name-input" type="text" maxlength="36" placeholder="Type your full name..."
-            oninput="syncTechnicianIdentity(this.value, null)"
-            class="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm sm:text-base font-bold text-white" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-mono-tech uppercase text-sky-400 mb-1">Callsign / Badge ID</label>
-          <input id="cert-badge-input" type="text" maxlength="20" placeholder="NCP-2026-8842"
-            oninput="syncTechnicianIdentity(null, this.value)"
-            class="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none text-sm sm:text-base font-mono-tech text-sky-300" />
-        </div>
+      <div class="p-5 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-4" id="manualContentGrid">
+        <!-- Populated dynamically from DEVICES array -->
       </div>
 
-      <!-- High-Resolution Certificate Canvas Display -->
-      <div class="w-full bg-[#090d12] border border-slate-800 rounded-xl p-2 sm:p-3 flex items-center justify-center shadow-inner overflow-hidden">
-        <canvas id="certificate-canvas" width="1600" height="1130" class="w-full max-w-3xl h-auto rounded-lg shadow-2xl border border-amber-500/30"></canvas>
+      <div class="p-4 border-t border-slate-800 bg-slate-950/50 rounded-b-3xl text-right">
+        <button onclick="toggleManualModal(false)" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+          Got It, Back to Work!
+        </button>
       </div>
-
-      <!-- Download & Share Action Toolbar -->
-      <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-        <!-- Download Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="downloadCertificatePNG()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            <span>Download PNG</span>
-          </button>
-
-          <button onclick="printCertificatePDF()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 flex items-center gap-2 transition">
-            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-            <span>Print / Save PDF</span>
-          </button>
-        </div>
-
-        <!-- Share Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="nativeShareCertificate()" class="px-3.5 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold text-xs border border-sky-500/40 flex items-center gap-1.5 transition">
-            <span>📤</span>
-            <span>Share Image</span>
-          </button>
-
-          <button onclick="copyCredentialSummary()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs border border-emerald-500/40 flex items-center gap-1.5 transition">
-            <span>📋</span>
-            <span>Copy Credential</span>
-          </button>
-
-          <button onclick="shareToSocial('linkedin')" class="px-3 py-2.5 rounded-xl bg-[#0a66c2]/25 hover:bg-[#0a66c2]/40 text-sky-200 font-semibold text-xs border border-[#0a66c2]/50 transition" title="Share on LinkedIn">
-            in
-          </button>
-
-          <button onclick="shareToSocial('x')" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition" title="Share on X">
-            𝕏
-          </button>
-        </div>
-      </div>
-
     </div>
   </div>
 
+  <!-- Footer -->
+  <footer class="w-full border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
+    Packet Panic: Network Device Rescue • Course Instructor: <span class="text-slate-300 font-medium">Mr. Tin Htoo Zaw</span>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // =========================================================================
-    // 1. WEB AUDIO API SOUND SYNTHESIZER
-    // =========================================================================
-    const SoundFX = (() => {
-      let ctx = null;
-      function ensureCtx() {
-        if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
-        }
-        if (ctx && ctx.state === 'suspended') ctx.resume();
-        return ctx;
+    // ==================== 1. SOUND EFFECTS (WEB AUDIO API) ====================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
       }
-
-      return {
-        playClick(freq = 520, dur = 0.04) {
-          const c = ensureCtx();
-          if (!c) return;
-          const osc = c.createOscillator();
-          const gain = c.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, c.currentTime);
-          gain.gain.setValueAtTime(0.08, c.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
-          osc.connect(gain);
-          gain.connect(c.destination);
-          osc.start();
-          osc.stop(c.currentTime + dur);
-        },
-        playStrip() {
-          const c = ensureCtx();
-          if (!c) return;
-          const osc = c.createOscillator();
-          const gain = c.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(900, c.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(220, c.currentTime + 0.16);
-          gain.gain.setValueAtTime(0.12, c.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.16);
-          osc.connect(gain);
-          gain.connect(c.destination);
-          osc.start();
-          osc.stop(c.currentTime + 0.16);
-        },
-        playSnip() {
-          const c = ensureCtx();
-          if (!c) return;
-          const osc = c.createOscillator();
-          const gain = c.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(1400, c.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(300, c.currentTime + 0.07);
-          gain.gain.setValueAtTime(0.14, c.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.07);
-          osc.connect(gain);
-          gain.connect(c.destination);
-          osc.start();
-          osc.stop(c.currentTime + 0.07);
-        },
-        playRatchetCrimp() {
-          const c = ensureCtx();
-          if (!c) return;
-          [0, 0.055, 0.11, 0.165].forEach((offset, idx) => {
-            const osc = c.createOscillator();
-            const gain = c.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(420 + idx * 95, c.currentTime + offset);
-            gain.gain.setValueAtTime(0.12, c.currentTime + offset);
-            gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + offset + 0.04);
-            osc.connect(gain);
-            gain.connect(c.destination);
-            osc.start(c.currentTime + offset);
-            osc.stop(c.currentTime + offset + 0.04);
-          });
-        },
-        playTesterBeep(pinIndex, isFault = false) {
-          const c = ensureCtx();
-          if (!c) return;
-          const osc = c.createOscillator();
-          const gain = c.createGain();
-          osc.type = isFault ? 'sawtooth' : 'sine';
-          const baseFreq = isFault ? 190 : 620 + pinIndex * 45;
-          osc.frequency.setValueAtTime(baseFreq, c.currentTime);
-          gain.gain.setValueAtTime(0.09, c.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.11);
-          osc.connect(gain);
-          gain.connect(c.destination);
-          osc.start();
-          osc.stop(c.currentTime + 0.11);
-        },
-        playSuccess() {
-          const c = ensureCtx();
-          if (!c) return;
-          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-            const osc = c.createOscillator();
-            const gain = c.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, c.currentTime + i * 0.08);
-            gain.gain.setValueAtTime(0.12, c.currentTime + i * 0.08);
-            gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + i * 0.08 + 0.25);
-            osc.connect(gain);
-            gain.connect(c.destination);
-            osc.start(c.currentTime + i * 0.08);
-            osc.stop(c.currentTime + i * 0.08 + 0.25);
-          });
-        },
-        playError() {
-          const c = ensureCtx();
-          if (!c) return;
-          [220, 175].forEach((freq, i) => {
-            const osc = c.createOscillator();
-            const gain = c.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(freq, c.currentTime + i * 0.14);
-            gain.gain.setValueAtTime(0.13, c.currentTime + i * 0.14);
-            gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + i * 0.14 + 0.22);
-            osc.connect(gain);
-            gain.connect(c.destination);
-            osc.start(c.currentTime + i * 0.14);
-            osc.stop(c.currentTime + i * 0.14 + 0.22);
-          });
-        }
-      };
-    })();
-
-    // =========================================================================
-    // 2. CHARACTERS, STANDARDS & 6-CHAPTER STORY CAMPAIGN
-    // =========================================================================
-    const CHARACTERS = {
-      marcus: {
-        name: 'Mr. Aung Kyaw Soe',
-        role: 'Senior Field Lead / Chief Instructor • Hornbill Myanmar',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="24" r="12" fill="#e5b887"/><path d="M20 22c0-8 24-8 24 0" fill="#1e293b"/><path d="M14 58c2-12 34-12 36 0" fill="#0284c7"/><rect x="24" y="21" width="6" height="3" rx="1" fill="#0f172a"/><rect x="34" y="21" width="6" height="3" rx="1" fill="#0f172a"/></svg>`
-      },
-      elena: {
-        name: 'Mr. Tin Htoo Zaw',
-        role: 'Director of Engineering / Chief Network Architect • Hornbill Myanmar',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="25" r="11" fill="#e8be92"/><path d="M21 21c1-8 21-8 22 0v3H21z" fill="#0f172a"/><path d="M14 58c3-13 33-13 36 0" fill="#059669"/><rect x="24" y="22" width="6" height="2.5" rx="1" fill="#0f172a"/><rect x="34" y="22" width="6" height="2.5" rx="1" fill="#0f172a"/></svg>`
-      },
-      novak: {
-        name: 'Victor Novak',
-        role: 'SecOps Infrastructure Lead • Aegis Vault',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="24" r="11" fill="#e0ac69"/><path d="M21 19h22v4H21z" fill="#475569"/><path d="M14 58c2-12 34-12 36 0" fill="#4f46e5"/></svg>`
-      },
-      cmdr: {
-        name: 'Cmdr. Sarah Lin',
-        role: 'Telemetry Chief • Orbital Ground Station 4',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="24" r="11" fill="#f1c27d"/><path d="M20 21c2-9 22-9 24 0" fill="#7c2d12"/><path d="M14 58c2-12 34-12 36 0" fill="#d97706"/></svg>`
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
       }
-    };
+    }
 
-    const WIRES = {
-      WO:  { code: 'WO',  name: 'White / Orange', short: 'W/O', css: 'wire-wo',  pair: 'orange' },
-      O:   { code: 'O',   name: 'Orange',         short: 'ORG', css: 'wire-o',   pair: 'orange' },
-      WG:  { code: 'WG',  name: 'White / Green',  short: 'W/G', css: 'wire-wg',  pair: 'green'  },
-      B:   { code: 'B',   name: 'Blue',           short: 'BLU', css: 'wire-b',   pair: 'blue'   },
-      WB:  { code: 'WB',  name: 'White / Blue',   short: 'W/B', css: 'wire-wb',  pair: 'blue'   },
-      G:   { code: 'G',   name: 'Green',          short: 'GRN', css: 'wire-g',   pair: 'green'  },
-      WBR: { code: 'WBR', name: 'White / Brown',  short: 'W/BR',css: 'wire-wbr', pair: 'brown'  },
-      BR:  { code: 'BR',  name: 'Brown',          short: 'BRN', css: 'wire-br',  pair: 'brown'  }
-    };
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sound effects enabled' : 'Sound effects muted', soundEnabled ? '🔊' : '🔇');
+    }
 
-    const STANDARDS = {
-      T568B: ['WO', 'O', 'WG', 'B', 'WB', 'G', 'WBR', 'BR'],
-      T568A: ['WG', 'G', 'WO', 'B', 'WB', 'O', 'WBR', 'BR']
-    };
+    function playTone(freq, type = 'sine', duration = 0.15, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
 
-    const CAMPAIGN_CHAPTERS = [
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignore audio errors if blocked by browser policy
+      }
+    }
+
+    function playSuccessSound() {
+      playTone(523.25, 'triangle', 0.12, 0);     // C5
+      playTone(659.25, 'triangle', 0.12, 0.09);  // E5
+      playTone(783.99, 'triangle', 0.22, 0.18);  // G5
+    }
+
+    function playErrorSound() {
+      playTone(220, 'sawtooth', 0.18, 0);
+      playTone(175, 'sawtooth', 0.28, 0.14);
+    }
+
+    function playVictoryFanfare() {
+      playTone(523.25, 'triangle', 0.14, 0);
+      playTone(659.25, 'triangle', 0.14, 0.12);
+      playTone(783.99, 'triangle', 0.14, 0.24);
+      playTone(1046.50, 'triangle', 0.45, 0.36);
+    }
+
+    // ==================== 2. CORE NETWORK DEVICES DATA ====================
+    const DEVICES = [
       {
-        chapter: 1,
-        id: 'WO-101',
-        title: 'Bayside Dental Clinic',
-        subtitle: 'First Day Orientation • T568B Patch',
-        speaker: 'marcus',
-        ends: ['T568B'],
-        hazard: null,
-        story: 'Welcome to Hornbill Myanmar Field Operations! Dr. Patel’s main X-ray workstation lost link right before morning patients arrive. Strip the Cat6 jacket cleanly and terminate End A to commercial T568B standard.',
-        commsStart: '"Welcome to Hornbill Myanmar! Set stripper blade depth to 4–6 so you never nick the copper pairs."',
-        baseReward: 300
+        id: 'repeater',
+        name: 'Repeater',
+        layer: 'Layer 1 • Physical',
+        tagline: 'The Signal Caffeine Shot',
+        color: 'sky',
+        badgeClass: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+        description: 'Receives weak, degraded electrical or optical signals and regenerates them back to full strength so cables can span longer distances (e.g., beyond 100m Ethernet limits). Does NOT read MAC or IP addresses.',
+        svg: `<svg class="w-7 h-7 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>`
       },
       {
-        chapter: 2,
-        id: 'WO-102',
-        title: 'City Hall Municipal Annex',
-        subtitle: 'Government Code Compliance • T568A',
-        speaker: 'elena',
-        ends: ['T568A'],
-        hazard: null,
-        story: 'City Hall IT mandates legacy TIA/EIA-568A pinouts across all municipal floor drops. Mr. Tin Htoo Zaw has assigned Hornbill Myanmar to swap the Green and Orange pairs accurately to pass the inspector’s wiremap check.',
-        commsStart: '"Watch your pinout closely—T568A starts with White/Green and Green on Pins 1 and 2!"',
-        baseReward: 350
+        id: 'hub',
+        name: 'Hub',
+        layer: 'Layer 1 • Physical',
+        tagline: 'The Loud Office Gossip',
+        color: 'amber',
+        badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+        description: 'A multi-port repeater that blindly broadcasts incoming electrical bits out of EVERY port to all connected devices. Cheap and simple, but causes massive collisions and zero privacy.',
+        svg: `<svg class="w-7 h-7 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/><path d="M12 3v6m0 6v6M3 12h6m6 0h6m-2.6-6.4l-4.2 4.2m-4.4 4.4l-4.2 4.2m0-12.8l4.2 4.2m4.4 4.4l4.2 4.2"/>
+              </svg>`
       },
       {
-        chapter: 3,
-        id: 'WO-103',
-        title: 'Aegis Financial Data Vault',
-        subtitle: 'Air-Gapped Switch Crossover • A ↔ B',
-        speaker: 'novak',
-        ends: ['T568A', 'T568B'],
-        hazard: '🔒 DUAL-END CROSSOVER TRUNK',
-        story: 'We are linking two isolated hardware security modules directly without an uplink switch. Hornbill Myanmar needs a full dual-ended Crossover jumper: End A wired T568A, End B wired T568B.',
-        commsStart: '"Zero room for error inside the vault. End A gets T568A, End B gets T568B."',
-        baseReward: 550
+        id: 'switch',
+        name: 'Switch',
+        layer: 'Layer 2 • Data Link',
+        tagline: 'Smart MAC Address Sniper',
+        color: 'emerald',
+        badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        description: 'Learns device MAC addresses in a CAM table and forwards frames ONLY to the exact destination port. Eliminates unnecessary collisions inside a Local Area Network (LAN).',
+        svg: `<svg class="w-7 h-7 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+              </svg>`
       },
       {
-        chapter: 4,
-        id: 'WO-104',
-        title: 'Harborview Broadcast Tower',
-        subtitle: 'Storm Surge & 90W PoE++ Dish Feed',
-        speaker: 'marcus',
-        ends: ['T568B'],
-        hazard: '⚡ 90W PoE++ LIVE LINE • STORM HAZARD',
-        story: 'Lightning took out the rooftop microwave dish feed! This line carries 90W PoE++ power—any nicked conductor insulation will arc under load. Keep blade depth strictly at 4–6!',
-        commsStart: '"Storm’s rolling in! Do NOT let that stripper blade exceed depth 6 on a 90W PoE++ run!"',
-        baseReward: 500
+        id: 'router',
+        name: 'Router',
+        layer: 'Layer 3 • Network',
+        tagline: 'Inter-Network GPS Navigator',
+        color: 'purple',
+        badgeClass: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+        description: 'Connects different networks together (such as your office LAN to the Internet or branch subnets) by inspecting IP addresses and choosing the best routing path.',
+        svg: `<svg class="w-7 h-7 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/>
+              </svg>`
       },
       {
-        chapter: 5,
-        id: 'WO-105',
-        title: 'Metro Transit Control Center',
-        subtitle: 'TDR Forensics & Sabotage Repair',
-        speaker: 'elena',
-        ends: ['T568B'],
-        hazard: '🔍 SPLIT-PAIR CROSSTALK FAULT',
-        forensicIntro: true,
-        story: 'Signal packet loss on Track 4 telemetry hit 68%! Someone wired Pins 3 & 6 across separate twisted pairs (a classic Split Pair). Inspect the faulty plug, then crimp a clean T568B lead for Hornbill Myanmar.',
-        commsStart: '"Pins 3 and 6 must belong to the same twisted pair! Diagnose the fault and rebuild it right."',
-        baseReward: 600
+        id: 'firewall',
+        name: 'Firewall',
+        layer: 'Layer 3–7 • Security',
+        tagline: 'The Ruthless Club Bouncer',
+        color: 'rose',
+        badgeClass: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+        description: 'Inspects incoming and outgoing traffic against strict security rules (IPs, ports, protocols) to block hackers, malware, and unauthorized intrusions.',
+        svg: `<svg class="w-7 h-7 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>`
       },
       {
-        chapter: 6,
-        id: 'WO-106',
-        title: 'Orbital Ground Station 4',
-        subtitle: 'Master Certification • Dual T568B Uplink',
-        speaker: 'cmdr',
-        ends: ['T568B', 'T568B'],
-        hazard: '🛰️ SATELLITE PASS TELEMETRY UPLINK',
-        story: 'Final qualification run! Terminate a mission-critical dual-ended Cat6 T568B trunk connecting the dish tracking computer to Mission Control before the LEO satellite window opens.',
-        commsStart: '"Complete this dual-end certification cleanly and you earn your Hornbill Myanmar Master Cabler credential!"',
-        baseReward: 800
+        id: 'access-point',
+        name: 'Access Point',
+        layer: 'Layer 1–2 • Wireless',
+        tagline: 'The Wi-Fi Air Bridge',
+        color: 'cyan',
+        badgeClass: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+        description: 'Transmits and receives Wi-Fi radio waves, bridging wireless laptops, phones, and tablets seamlessly into the existing wired Ethernet switch network.',
+        svg: `<svg class="w-7 h-7 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+              </svg>`
       }
     ];
 
-    // =========================================================================
-    // 3. GAME & CERTIFICATION STATE
-    // =========================================================================
-    const state = {
-      technicianName: 'Alex Rivera',
-      technicianBadge: 'NCP-2026-8842',
-      credentialId: 'CERT-NCP-' + Math.floor(100000 + Math.random() * 900000),
+    // ==================== 3. 12 SCENARIOS (2 PER DEVICE) ====================
+    const SCENARIOS = [
+      {
+        id: '1042',
+        dept: '🏭 Warehouse Floor',
+        avatar: '👩‍💼',
+        caller: 'Karen from Logistics',
+        text: '"My Ethernet cable runs 150 meters across the warehouse and the signal is dying of exhaustion halfway there! My inventory scanner keeps disconnecting."',
+        clue: 'Standard Cat6 copper cable maxes out at 100 meters before signal attenuation.',
+        leftIcon: '🖥️', leftLabel: 'Office PC',
+        rightIcon: '📟', rightLabel: '150m Away',
+        answer: 'repeater',
+        successMsg: 'Boom! The Repeater gave that exhausted electrical signal a double espresso and regenerated it cleanly past the 100-meter mark.',
+        failHints: {
+          'hub': 'A Hub splits signals across multiple ports, which isn’t what Karen needs for a single 150m point-to-point cable boost!',
+          'switch': 'A Switch is great for multi-PC traffic, though Karen just needs a simple Layer 1 signal booster mid-span.',
+          'router': 'Whoa there! Buying a Layer 3 Router just to extend one cable in the same room is like buying a rocket ship to cross the street.',
+          'firewall': 'A Firewall inspects threats—it won’t rescue a faint electrical signal dying from cable length!',
+          'access-point': 'Karen’s scanner is wired via Ethernet, not asking for Wi-Fi!'
+        }
+      },
+      {
+        id: '1043',
+        dept: '💰 Accounting Dept',
+        avatar: '👨‍💻',
+        caller: 'Bob the Accountant',
+        text: '"Our old network box floods EVERY computer with everyone else’s payroll packets! We need smart MAC-address forwarding so data only goes to the exact desk it’s meant for."',
+        clue: 'Needs Layer 2 intelligence using a MAC address table to isolate unicast frames.',
+        leftIcon: '💻', leftLabel: 'Payroll PC',
+        rightIcon: '🖨️', rightLabel: 'Target Desk',
+        answer: 'switch',
+        successMsg: 'Nailed it! The Switch learned every PC’s MAC address and stopped Bob’s salary spreadsheet from being broadcast to the intern’s computer.',
+        failHints: {
+          'hub': 'Trap! A Hub is the EXACT dumb device causing the broadcast flood in the first place!',
+          'repeater': 'A Repeater only boosts signals between two segments—it doesn’t read MAC addresses.',
+          'router': 'Routers connect separate IP networks; inside a single LAN, a Layer 2 Switch is the star.',
+          'firewall': 'A Firewall blocks external threats, whereas Accounting needs internal Layer 2 frame switching.',
+          'access-point': 'Accounting’s desktops are wired in—they need smart Ethernet switching, not Wi-Fi.'
+        }
+      },
+      {
+        id: '1044',
+        dept: '🚨 Security Operations',
+        avatar: '🕵️',
+        caller: 'SecOps Alert Bot',
+        text: '"ALARM! Suspicious traffic from \'TotallyNotAHacker.net\' is hammering Port 22 and Port 3389! We need a strict digital bouncer to inspect packets and block unauthorized access."',
+        clue: 'Needs stateful packet inspection and access control rules (ACLs) at the network perimeter.',
+        leftIcon: '😈', leftLabel: 'Untrusted Web',
+        rightIcon: '🗄️', rightLabel: 'Company Server',
+        answer: 'firewall',
+        successMsg: 'Access Denied! The Firewall slammed the door on Port 22 and told TotallyNotAHacker.net their name wasn’t on the VIP list.',
+        failHints: {
+          'hub': 'Yikes! Putting a Hub there would politely copy the hacker’s attack to EVERY computer in the building!',
+          'repeater': 'A Repeater would actually amplify the hacker’s signal! Definitely not!',
+          'switch': 'A standard Layer 2 Switch forwards frames by MAC address—it won’t inspect malicious ports or payloads.',
+          'router': 'While routers forward IP packets, you specifically need a dedicated Firewall to inspect and block attacks.',
+          'access-point': 'An Access Point broadcasts Wi-Fi—it won’t filter malicious inbound TCP ports.'
+        }
+      },
+      {
+        id: '1045',
+        dept: '👔 Executive Suite',
+        avatar: '🧔',
+        caller: 'The CEO',
+        text: '"I refuse to trip over blue Ethernet cables in the glass conference room! Give my iPad and laptop high-speed Wi-Fi bridged directly into our wired office LAN."',
+        clue: 'Needs to convert wired Ethernet frames into 802.11 wireless radio signals.',
+        leftIcon: '📱', leftLabel: 'CEO iPad',
+        rightIcon: '🔌', rightLabel: 'Wired LAN',
+        answer: 'access-point',
+        successMsg: 'Crisis averted! The Wireless Access Point beamed crisp Wi-Fi across the boardroom, saving both the CEO’s ankles and your job.',
+        failHints: {
+          'repeater': 'A basic wired Repeater doesn’t speak 802.11 Wi-Fi radio!',
+          'hub': 'Where would the CEO plug an Ethernet cable into an iPad?! He wants wireless!',
+          'switch': 'A Switch has plenty of RJ45 ports, zero antennas. Still requires cables!',
+          'router': 'The office already has a main Router—to add Wi-Fi coverage to the wired LAN, deploy an Access Point.',
+          'firewall': 'A Firewall protects the network, it doesn’t broadcast wireless SSIDs.'
+        }
+      },
+      {
+        id: '1046',
+        dept: '🌍 Branch Connectivity',
+        avatar: '👩‍🔧',
+        caller: 'Network Architect Maya',
+        text: '"Our local office LAN (192.168.1.0/24) needs to send packets out to the public Internet and our Tokyo branch (10.50.0.0/16) using IP addresses."',
+        clue: 'Needs Layer 3 IP routing between distinct subnets / WANs.',
+        leftIcon: '🏢', leftLabel: '192.168.1.x',
+        rightIcon: '🌏', rightLabel: 'Internet / WAN',
+        answer: 'router',
+        successMsg: 'Brilliant! The Router checked its IP routing table and guided packets from the local LAN out to Tokyo and the wider Internet.',
+        failHints: {
+          'switch': 'A basic Layer 2 Switch only understands local MAC addresses—it gets totally lost once packets leave the local subnet!',
+          'hub': 'A Hub can’t route IP addresses across different networks or talk to an ISP.',
+          'repeater': 'A Repeater has zero idea what an IP address or subnet mask is.',
+          'firewall': 'Security is great, but you fundamentally need a Layer 3 Router to route packets between different IP networks.',
+          'access-point': 'An Access Point bridges Wi-Fi to wired LAN; it doesn’t route traffic across WAN subnets.'
+        }
+      },
+      {
+        id: '1047',
+        dept: '🧪 Legacy Hardware Lab',
+        avatar: '🤓',
+        caller: 'Chaotic Intern Kevin',
+        text: '"For a packet-sniffing classroom demo, I need a cheap, dumb Layer 1 box that repeats every incoming packet out of ALL ports simultaneously like loud office gossip!"',
+        clue: 'Creates a single shared collision domain and broadcasts every frame to every port.',
+        leftIcon: '📡', leftLabel: 'Sniffer PC',
+        rightIcon: '📢', rightLabel: 'All Lab PCs',
+        answer: 'hub',
+        successMsg: 'Spot on! Kevin got his legacy Hub. Every single packet is now shouted out of every port—terrible for security, hilarious for Wireshark demos!',
+        failHints: {
+          'switch': 'A Switch is TOO smart! It only sends packets to the destination MAC, so Kevin’s sniffer PC wouldn’t see other ports’ traffic.',
+          'repeater': 'A traditional Repeater only has 2 ports (in/out), whereas Kevin needs a multi-port shared bus.',
+          'router': 'A Router separates networks and drops broadcasts—the total opposite of Kevin’s chaos box.',
+          'firewall': 'A Firewall blocks traffic instead of blindly broadcasting it everywhere.',
+          'access-point': 'Kevin wants wired Ethernet port mirroring/flooding via a classic multi-port Hub.'
+        }
+      },
+      {
+        id: '1048',
+        dept: '🏗️ Underground Tunnel',
+        avatar: '👷',
+        caller: 'Facilities Chief Dan',
+        text: '"Our fiber-optic link between Building A and Building B is losing optical light intensity over a massive 40-kilometer stretch. We need a mid-tunnel device to amplify and clean the raw signal."',
+        clue: 'Pure Layer 1 signal regeneration over long physical distances.',
+        leftIcon: '🏢', leftLabel: 'Building A',
+        rightIcon: '🏗️', rightLabel: '40km Link',
+        answer: 'repeater',
+        successMsg: 'Crystal clear! The Optical Repeater refreshed the fading light pulses mid-tunnel so Building B receives 100% crisp data.',
+        failHints: {
+          'hub': 'A Hub is an indoor multi-port LAN device, not a long-haul point-to-point signal regenerator.',
+          'switch': 'You don’t need multi-port MAC switching inside a single point-to-point tunnel cable.',
+          'router': 'Both buildings are on the same link—you just need Layer 1 physical signal regeneration.',
+          'firewall': 'No hackers in the fiber glass—just physical attenuation over distance!',
+          'access-point': 'Wi-Fi won’t penetrate 40km of solid concrete and dirt!'
+        }
+      },
+      {
+        id: '1049',
+        dept: '☕ Café & Guest Lounge',
+        avatar: ' barista',
+        caller: 'Lobby Receptionist Mia',
+        text: '"Visiting clients keep asking for the \'Guest_WiFi\' password in the lobby, but our main wireless signal barely reaches past the elevator!"',
+        clue: 'Needs to extend wireless 802.11 coverage to a dead zone using a wired Ethernet drop.',
+        leftIcon: '☕', leftLabel: 'Guest Laptops',
+        rightIcon: '🧵', rightLabel: 'Ceiling Drop',
+        answer: 'access-point',
+        successMsg: 'Full bars! Mounting a ceiling Access Point wiped out the lobby dead zone and boosted guest morale (and espresso sales).',
+        failHints: {
+          'repeater': 'A wired Ethernet Repeater doesn’t broadcast Wi-Fi radio waves to laptops and phones.',
+          'hub': 'Guests can’t plug Ethernet cables into their smartphones while holding a latte!',
+          'switch': 'A Switch gives more wired ports, not wireless radio coverage.',
+          'router': 'You don’t need a whole new Internet gateway—just an Access Point wired back to your main switch.',
+          'firewall': 'A Firewall inspects packets; it doesn’t fix Wi-Fi dead zones.'
+        }
+      },
+      {
+        id: '1050',
+        dept: '🎮 Esports Arena',
+        avatar: '🎧',
+        caller: 'Tournament Admin Zeke',
+        text: '"24 gaming PCs are in a LAN tournament! Zero lag allowed—each PC needs dedicated full-duplex bandwidth with zero packet collisions between players."',
+        clue: 'Each port acts as its own collision domain using dedicated Layer 2 frame switching.',
+        leftIcon: '🕹️', leftLabel: '24 Gamers',
+        rightIcon: '⚡', rightLabel: 'Zero Collisions',
+        answer: 'switch',
+        successMsg: 'GG EZ! A 24-port Gigabit Switch gave every gamer a dedicated collision-free lane with sub-1ms ping.',
+        failHints: {
+          'hub': 'NOOO! Putting 24 gamers on a shared Hub would cause instant packet collisions and rage-quits!',
+          'repeater': 'A 2-port Repeater can’t connect 24 gaming rigs together.',
+          'router': 'All 24 PCs are on the same local tournament LAN—a Layer 2 Switch handles high-speed local switching best.',
+          'firewall': 'Deep packet inspection adds latency; they need fast local Layer 2 switching.',
+          'access-point': 'Pro esports players demand wired Ethernet switching to avoid wireless interference!'
+        }
+      },
+      {
+        id: '1051',
+        dept: '🏥 Clinic Compliance',
+        avatar: '🩺',
+        caller: 'Dr. Patel',
+        text: '"New privacy laws require us to block staff PCs from visiting sketchy torrent sites and prevent unauthorized external traffic from reaching our patient database server."',
+        clue: 'Needs application/port filtering and strict inbound/outbound security policy enforcement.',
+        leftIcon: '🏥', leftLabel: 'Clinic LAN',
+        rightIcon: '🔒', rightLabel: 'Blocked Threats',
+        answer: 'firewall',
+        successMsg: 'HIPAA compliant! The Firewall blocked torrent ports and locked down the patient database tighter than Fort Knox.',
+        failHints: {
+          'router': 'A basic Router happily forwards torrent packets unless a Firewall enforces security policies!',
+          'switch': 'Switches forward local frames by MAC address—they don’t filter sketchy websites or block exploits.',
+          'hub': 'A Hub broadcasts patient records to everyone—a compliance nightmare!',
+          'repeater': 'A Repeater just boosts raw electrical signals without inspecting content.',
+          'access-point': 'An Access Point provides Wi-Fi, not deep security policy filtering.'
+        }
+      },
+      {
+        id: '1052',
+        dept: '🏫 University Campus',
+        avatar: '🎓',
+        caller: 'Campus IT Director',
+        text: '"The Engineering VLAN (10.10.0.0/16) and the Student Dorm VLAN (10.20.0.0/16) cannot communicate with each other! We need inter-VLAN IP routing."',
+        clue: 'Connecting two separate IP subnets requires Layer 3 path determination.',
+        leftIcon: '🔬', leftLabel: '10.10.x.x',
+        rightIcon: '🏠', rightLabel: '10.20.x.x',
+        answer: 'router',
+        successMsg: 'A+ Grade! The Router bridged the two IP subnets cleanly so engineering students can finally submit assignments from their dorms.',
+        failHints: {
+          'hub': 'A Layer 1 Hub has no concept of IP subnets or VLANs.',
+          'repeater': 'Repeaters only amplify physical signals, not route between IP networks.',
+          'switch': 'A standard Layer 2 Switch keeps VLANs isolated—you need Layer 3 routing to pass traffic between separate IP subnets.',
+          'firewall': 'While firewalls can filter traffic, a Router is the core device designed for inter-subnet IP routing.',
+          'access-point': 'An Access Point operates at Layer 1/2 for Wi-Fi, not Layer 3 IP routing.'
+        }
+      },
+      {
+        id: '1053',
+        dept: '📦 Retro Tech Museum',
+        avatar: '🏛️',
+        caller: 'Curator Arthur',
+        text: '"We’re restoring a 1995 vintage Ethernet exhibit! We want 4 classic beige PCs to share a single half-duplex collision domain just like the early days of networking."',
+        clue: 'Multi-port Layer 1 device with no MAC table and shared bandwidth across all ports.',
+        leftIcon: '💾', leftLabel: '1995 PC #1',
+        rightIcon: '🕰️', rightLabel: 'Shared Bus',
+        answer: 'hub',
+        successMsg: 'Historical accuracy 100%! The blinky amber collision LED on that vintage Hub is glowing like it’s 1995 all over again.',
+        failHints: {
+          'switch': 'A Switch is too modern and eliminates collisions—Curator Arthur wants authentic 1995 collision chaos!',
+          'router': 'A Router separates collision domains and routes IP packets—too advanced for this simple shared-bus exhibit.',
+          'firewall': 'No cybersecurity bouncers needed in the 1995 offline museum exhibit!',
+          'repeater': 'A basic Repeater only connects two cable ends, not 4 PCs in a star topology.',
+          'access-point': 'Wi-Fi wasn’t even standardized until 1997—Arthur needs a wired Ethernet Hub!'
+        }
+      }
+    ];
 
-      isSandbox: false,
-      sandboxOrder: null,
-      chapterIdx: 0,
-      completedChapters: [false, false, false, false, false, false],
-      certificateUnlocked: false,
+    // Fix emoji typo in scenario 1049
+    SCENARIOS[7].avatar = '🧑‍🍳';
 
-      activeEndIdx: 0,
+    // ==================== 4. GAME STATE ====================
+    let gameState = {
+      learnerName: '',
+      currentIndex: 0,
       score: 0,
-      cablesCertified: 0,
-      totalAttempts: 0,
       streak: 0,
-      timerSeconds: 0,
-      timerInterval: null,
-
-      selectedTool: 'stripper',
-      bladeDepth: 5,
-      endsData: [],
-      forensicSolved: false,
-
-      selectedWireSlot: null,
-      draggedWireSlot: null,
-
-      testerRunning: false,
-      testerStep: -1,
-      testerResults: null
+      correctCount: 0,
+      answeredCurrent: false,
+      shuffledScenarios: []
     };
 
-    function createFreshEndState() {
-      const pairs = [
-        { id: 'orange', label: 'Orange Pair', wires: ['WO', 'O'], untwisted: false },
-        { id: 'green',  label: 'Green Pair',  wires: ['WG', 'G'], untwisted: false },
-        { id: 'blue',   label: 'Blue Pair',   wires: ['WB', 'B'], untwisted: false },
-        { id: 'brown',  label: 'Brown Pair',  wires: ['WBR', 'BR'], untwisted: false }
-      ];
-      pairs.sort(() => Math.random() - 0.5);
+    // ==================== 5. INITIALIZATION & UI HELPERS ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDeviceCards();
+      renderFieldManual();
 
-      return {
-        step: 1,
-        jacketStripped: false,
-        nickedWireIndex: -1,
-        pairs,
-        wireOrder: [],
-        wiresTrimmed: false,
-        plugInserted: false,
-        crimped: false
-      };
-    }
-
-    function getCurrentOrder() {
-      if (state.isSandbox && state.sandboxOrder) return state.sandboxOrder;
-      return CAMPAIGN_CHAPTERS[state.chapterIdx % CAMPAIGN_CHAPTERS.length];
-    }
-
-    function getCurrentEnd() {
-      return state.endsData[state.activeEndIdx];
-    }
-
-    function getCurrentRank() {
-      if (state.certificateUnlocked || state.score >= 2500) return 'Master Cabler';
-      if (state.score >= 1000) return 'Field Technician';
-      return 'Apprentice Tech';
-    }
-
-    // =========================================================================
-    // 4. INITIALIZATION & IDENTITY SYNC
-    // =========================================================================
-    function initGame() {
-      populatePinoutGuide();
-      syncTechnicianIdentity(state.technicianName, state.technicianBadge);
-      loadChapter(0, true);
-      startTimer();
-    }
-
-    function syncTechnicianIdentity(newName, newBadge) {
-      if (newName !== null) {
-        state.technicianName = newName.trim() || 'Alex Rivera';
-        const briefInput = document.getElementById('brief-name-input');
-        const certInput = document.getElementById('cert-name-input');
-        if (briefInput && document.activeElement !== briefInput) briefInput.value = newName;
-        if (certInput && document.activeElement !== certInput) certInput.value = newName;
-        document.getElementById('header-tech-name').textContent = state.technicianName;
-      }
-      if (newBadge !== null) {
-        state.technicianBadge = newBadge.trim() || 'NCP-2026-8842';
-        const briefBadge = document.getElementById('brief-badge-input');
-        const certBadge = document.getElementById('cert-badge-input');
-        if (briefBadge && document.activeElement !== briefBadge) briefBadge.value = newBadge;
-        if (certBadge && document.activeElement !== certBadge) certBadge.value = newBadge;
-      }
-      // Live update certificate canvas if modal is open
-      const certModal = document.getElementById('certificate-modal');
-      if (certModal && !certModal.classList.contains('hidden')) {
-        renderCertificateCanvas();
-      }
-    }
-
-    function startTimer() {
-      if (state.timerInterval) clearInterval(state.timerInterval);
-      state.timerInterval = setInterval(() => {
-        state.timerSeconds++;
-        const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
-        const secs = String(state.timerSeconds % 60).padStart(2, '0');
-        document.getElementById('timer-display').textContent = `${mins}:${secs}`;
-      }, 1000);
-    }
-
-    function loadChapter(idx, showBrief = true) {
-      state.isSandbox = false;
-      state.chapterIdx = idx;
-      const order = getCurrentOrder();
-      state.activeEndIdx = 0;
-      state.timerSeconds = 0;
-      state.selectedWireSlot = null;
-      state.testerRunning = false;
-      state.testerStep = -1;
-      state.testerResults = null;
-      state.forensicSolved = !order.forensicIntro;
-
-      state.endsData = order.ends.map(() => createFreshEndState());
-      selectTool('stripper', true);
-      updateHeaderUI();
-      renderWorkbench();
-
-      if (showBrief) {
-        openBriefingModal();
-      }
-    }
-
-    function startSandboxOrder(label, endsArr) {
-      closeCampaignMap();
-      closeBriefingModal();
-      state.isSandbox = true;
-      state.sandboxOrder = {
-        chapter: 0,
-        id: 'SANDBOX',
-        title: `Free Play: ${label}`,
-        subtitle: 'Custom Practice Bench',
-        speaker: 'marcus',
-        ends: endsArr,
-        hazard: null,
-        story: 'Practice bench mode active. Experiment freely with jacket stripping, pinout ordering, and continuity testing.',
-        commsStart: '"Sandbox mode active — take your time and perfect your muscle memory."',
-        baseReward: 150
-      };
-      state.activeEndIdx = 0;
-      state.timerSeconds = 0;
-      state.selectedWireSlot = null;
-      state.testerRunning = false;
-      state.forensicSolved = true;
-      state.endsData = endsArr.map(() => createFreshEndState());
-      selectTool('stripper', true);
-      updateHeaderUI();
-      renderWorkbench();
-      showToast(`Loaded Free Play Sandbox: ${label}`, 'info');
-    }
-
-    function resetCurrentCable() {
-      SoundFX.playSnip();
-      state.endsData[state.activeEndIdx] = createFreshEndState();
-      state.selectedWireSlot = null;
-      state.testerRunning = false;
-      state.testerStep = -1;
-      state.testerResults = null;
-      selectTool('stripper', true);
-      showToast('Cut off bad end & prepped fresh Cat6 lead.', 'info');
-      renderWorkbench();
-    }
-
-    // =========================================================================
-    // 5. HEADER, COMMS & BRIEFING UI
-    // =========================================================================
-    function updateHeaderUI() {
-      const order = getCurrentOrder();
-      document.getElementById('wo-chapter-tag').textContent = state.isSandbox ? 'FREE PLAY' : `CHAPTER ${order.chapter}/6`;
-      document.getElementById('wo-number').textContent = `#${order.id}`;
-      document.getElementById('wo-title').textContent = order.title;
-
-      const endsBadge = document.getElementById('wo-ends-badge');
-      endsBadge.textContent = order.ends.length === 1 ? '1 END' : '2 ENDS (A + B)';
-
-      const specText = order.ends.length === 1
-        ? `END A: ${order.ends[0]}`
-        : `A: ${order.ends[0]}  |  B: ${order.ends[1]}`;
-      document.getElementById('wo-spec-detail').textContent = specText;
-
-      document.getElementById('score-display').textContent = state.score;
-
-      // Rank badge
-      const rank = getCurrentRank();
-      const rankBadge = document.getElementById('rank-badge');
-      rankBadge.textContent = rank;
-      if (rank === 'Master Cabler') {
-        rankBadge.className = 'text-[10px] sm:text-[11px] font-mono-tech uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
-      } else if (rank === 'Field Technician') {
-        rankBadge.className = 'text-[10px] sm:text-[11px] font-mono-tech uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-      } else {
-        rankBadge.className = 'text-[10px] sm:text-[11px] font-mono-tech uppercase px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30';
-      }
-
-      // Certificate header button glow if unlocked
-      const certBtn = document.getElementById('header-cert-btn');
-      const certLabel = document.getElementById('header-cert-label');
-      if (state.certificateUnlocked) {
-        certBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-yellow-600 text-slate-950 shadow-md shadow-amber-500/20 flex items-center gap-1.5 transition';
-        certLabel.textContent = 'View Certificate';
-      } else {
-        certBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 transition';
-        certLabel.textContent = 'Certificate';
-      }
-
-      // Comms Bar
-      const char = CHARACTERS[order.speaker] || CHARACTERS.marcus;
-      document.getElementById('comms-avatar').innerHTML = char.svg;
-      document.getElementById('comms-speaker').textContent = `${char.name.toUpperCase()} • ${char.role.toUpperCase()}`;
-      document.getElementById('comms-message').textContent = order.commsStart;
-
-      // Hazard pill & storm effect
-      const hazardPill = document.getElementById('hazard-pill');
-      const stormFx = document.getElementById('storm-fx');
-      if (order.hazard) {
-        hazardPill.textContent = order.hazard;
-        hazardPill.classList.remove('hidden');
-      } else {
-        hazardPill.classList.add('hidden');
-      }
-      if (!state.isSandbox && order.chapter === 4) {
-        stormFx.classList.remove('hidden');
-      } else {
-        stormFx.classList.add('hidden');
-      }
-
-      // Dual-end switcher
-      const switcher = document.getElementById('end-switcher');
-      if (order.ends.length > 1) {
-        switcher.classList.remove('hidden');
-        switcher.classList.add('flex');
-        document.getElementById('end-a-pill').className = state.activeEndIdx === 0
-          ? 'px-2 py-0.5 rounded font-mono-tech font-bold bg-sky-500 text-slate-950'
-          : 'px-2 py-0.5 rounded font-mono-tech text-slate-400';
-        document.getElementById('end-b-pill').className = state.activeEndIdx === 1
-          ? 'px-2 py-0.5 rounded font-mono-tech font-bold bg-sky-500 text-slate-950'
-          : 'px-2 py-0.5 rounded font-mono-tech text-slate-400';
-      } else {
-        switcher.classList.add('hidden');
-        switcher.classList.remove('flex');
-      }
-    }
-
-    function updateCommsQuote(msg) {
-      document.getElementById('comms-message').textContent = msg;
-    }
-
-    function openBriefingModal() {
-      const order = getCurrentOrder();
-      const char = CHARACTERS[order.speaker] || CHARACTERS.marcus;
-      document.getElementById('brief-chapter-badge').textContent = state.isSandbox ? 'SANDBOX MODE' : `CHAPTER ${order.chapter} OF 6`;
-      document.getElementById('brief-wo-id').textContent = `#${order.id}`;
-      document.getElementById('brief-portrait').innerHTML = char.svg;
-      document.getElementById('brief-title').textContent = order.title;
-      document.getElementById('brief-spec-pill').textContent = order.ends.length === 1 ? `END A: ${order.ends[0]}` : `A: ${order.ends[0]} | B: ${order.ends[1]}`;
-      document.getElementById('brief-speaker-role').textContent = `${char.name.toUpperCase()} — ${char.role.toUpperCase()}`;
-      document.getElementById('brief-story').textContent = order.story;
-
-      const hazBox = document.getElementById('brief-hazard-box');
-      if (order.hazard) {
-        hazBox.textContent = `⚠️ ACTIVE SITE CONDITION: ${order.hazard}`;
-        hazBox.classList.remove('hidden');
-      } else {
-        hazBox.classList.add('hidden');
-      }
-
-      const modal = document.getElementById('briefing-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeBriefingModal() {
-      SoundFX.playClick();
-      const modal = document.getElementById('briefing-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function openCampaignMap() {
-      SoundFX.playClick();
-      closeBriefingModal();
-      const grid = document.getElementById('campaign-chapter-grid');
-      grid.innerHTML = CAMPAIGN_CHAPTERS.map((ch, idx) => {
-        const isDone = state.completedChapters[idx];
-        const isCurrent = !state.isSandbox && state.chapterIdx === idx;
-        return `
-          <div onclick="selectChapterFromMap(${idx})"
-            class="cursor-pointer p-3.5 rounded-xl border transition ${
-              isCurrent
-                ? 'bg-sky-500/15 border-sky-400'
-                : isDone
-                  ? 'bg-emerald-950/25 border-emerald-500/40 hover:border-emerald-400'
-                  : 'bg-[#0f141c] border-slate-800 hover:border-slate-600'
-            }">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[11px] font-mono-tech font-bold ${isDone ? 'text-emerald-400' : 'text-amber-400'}">
-                CHAPTER ${ch.chapter} ${isDone ? '• ✓ CERTIFIED' : ''}
-              </span>
-              <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-slate-800 text-slate-300">
-                ${ch.ends.join(' ↔ ')}
-              </span>
-            </div>
-            <div class="font-bold text-sm text-white">${ch.title}</div>
-            <div class="text-xs text-slate-400 mt-0.5">${ch.subtitle}</div>
-          </div>
-        `;
-      }).join('');
-
-      const modal = document.getElementById('campaign-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeCampaignMap() {
-      const modal = document.getElementById('campaign-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function selectChapterFromMap(idx) {
-      closeCampaignMap();
-      loadChapter(idx, true);
-    }
-
-    // =========================================================================
-    // 6. STEPPER, TOOL SELECTION & WORKBENCH ACTIONS
-    // =========================================================================
-    function renderStepper() {
-      const end = getCurrentEnd();
-      const steps = [
-        { num: 1, label: 'Strip Jacket' },
-        { num: 2, label: 'Untwist Pairs' },
-        { num: 3, label: 'Pinout Order' },
-        { num: 4, label: 'Flush Trim' },
-        { num: 5, label: 'Insert RJ45' },
-        { num: 6, label: 'Crimp & Test' }
-      ];
-
-      const container = document.getElementById('step-indicators');
-      container.innerHTML = steps.map((s, i) => {
-        const isDone = end.step > s.num;
-        const isCurrent = end.step === s.num || (s.num === 6 && end.step >= 6);
-        let cls = 'bg-slate-900 text-slate-500 border-slate-800';
-        if (isDone) cls = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
-        else if (isCurrent) cls = 'bg-sky-500/20 text-sky-300 border-sky-400/60 font-bold';
-
-        return `
-          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${cls}">
-            <span class="font-mono-tech">${isDone ? '✓' : s.num}</span>
-            <span>${s.label}</span>
-          </div>
-          ${i < steps.length - 1 ? '<span class="text-slate-700">›</span>' : ''}
-        `;
-      }).join('');
-    }
-
-    function selectTool(toolName, silent = false) {
-      if (!silent) SoundFX.playClick();
-      state.selectedTool = toolName;
-      document.querySelectorAll('#toolbelt-buttons .tool-btn').forEach(btn => {
-        btn.classList.remove('active-tool');
+      // Allow Enter key on start screen input
+      document.getElementById('learnerNameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') startGame();
       });
-      const activeBtn = document.getElementById(`tool-${toolName}`);
-      if (activeBtn) activeBtn.classList.add('active-tool');
-      renderPrimaryAction();
+    });
+
+    function showToast(message, icon = '✨') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      
+      banner.classList.remove('translate-y-24', 'opacity-0');
+      banner.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        banner.classList.add('translate-y-24', 'opacity-0');
+        banner.classList.remove('translate-y-0', 'opacity-100');
+      }, 3200);
     }
 
-    function updateBladeDepthLabel(val) {
-      state.bladeDepth = parseInt(val, 10);
-      const badge = document.getElementById('blade-depth-val');
-      if (state.bladeDepth <= 3) {
-        badge.textContent = `${state.bladeDepth} — Too Shallow (Won't Score)`;
-        badge.className = 'font-mono-tech text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
-      } else if (state.bladeDepth <= 7) {
-        badge.textContent = `${state.bladeDepth} — Optimal (Jacket Only)`;
-        badge.className = 'font-mono-tech text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-      } else {
-        badge.textContent = `${state.bladeDepth} — Danger! Nicks Conductors`;
-        badge.className = 'font-mono-tech text-xs px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30';
-      }
-    }
-
-    function solveForensicStep(isCorrectChoice) {
-      if (isCorrectChoice) {
-        SoundFX.playSuccess();
-        state.forensicSolved = true;
-        updateCommsQuote('"Spot on! Pins 3 & 6 were split across Green and Blue pairs. Now crimp a clean T568B replacement!"');
-        showToast('Diagnostic confirmed: Split Pair on Pins 3 & 6!', 'success');
-        renderWorkbench();
-      } else {
-        SoundFX.playError();
-        showToast('Check Pins 3 & 6 — one is Green and one is Blue! That breaks twisted-pair cancellation.', 'error');
-      }
-    }
-
-    function handleStripAction() {
-      const end = getCurrentEnd();
-      if (end.step !== 1) return;
-
-      if (state.selectedTool !== 'stripper') {
-        SoundFX.playError();
-        showToast('Select the Jacket Stripper tool first!', 'error');
-        return;
-      }
-
-      if (state.bladeDepth <= 3) {
-        SoundFX.playClick(300, 0.08);
-        showToast('Blade too shallow! Increase depth to 4–7 to score the PVC jacket.', 'warning');
-        return;
-      }
-
-      SoundFX.playStrip();
-
-      const order = getCurrentOrder();
-      const maxSafeDepth = order.chapter === 4 ? 6 : 7;
-
-      if (state.bladeDepth > maxSafeDepth) {
-        end.nickedWireIndex = Math.floor(Math.random() * 8);
-        SoundFX.playError();
-        const extraWarn = order.chapter === 4 ? ' 90W PoE++ arc hazard triggered!' : '';
-        updateCommsQuote('"Whoa! Blade cut into the copper insulation! Cut that damaged section off and try again."');
-        showToast(`Blade too deep! Nicked inner insulation.${extraWarn} Scrap & retry!`, 'error');
-        renderWorkbench();
-        return;
-      }
-
-      end.jacketStripped = true;
-      end.step = 2;
-      selectTool('untwist', true);
-      updateCommsQuote('"Clean jacket score! Now untwist all 4 color pairs completely."');
-      showToast('Clean jacket strip! Now untwist all 4 color pairs.', 'success');
-      renderWorkbench();
-    }
-
-    function handleUntwistPair(pairIdx) {
-      const end = getCurrentEnd();
-      if (end.step !== 2) return;
-      if (state.selectedTool !== 'untwist') {
-        SoundFX.playError();
-        showToast('Select Tool #2 (Untwist & Order) to straighten pairs.', 'error');
-        return;
-      }
-      const pair = end.pairs[pairIdx];
-      if (pair.untwisted) return;
-
-      SoundFX.playClick(640, 0.05);
-      pair.untwisted = true;
-
-      if (end.pairs.every(p => p.untwisted)) {
-        end.wireOrder = end.pairs.flatMap(p => p.wires);
-        end.step = 3;
-        showToast('All 4 pairs straightened! Arrange Pins 1–8 to match the target standard.', 'success');
-      }
-      renderWorkbench();
-    }
-
-    function untwistAllPairsShortcut() {
-      const end = getCurrentEnd();
-      if (end.step !== 2) return;
-      if (state.selectedTool !== 'untwist') selectTool('untwist', true);
-      SoundFX.playClick(720, 0.07);
-      end.pairs.forEach(p => p.untwisted = true);
-      end.wireOrder = end.pairs.flatMap(p => p.wires);
-      end.step = 3;
-      renderWorkbench();
-    }
-
-    function handleWireSlotClick(idx) {
-      const end = getCurrentEnd();
-      if (end.step !== 3) return;
-      if (state.selectedTool !== 'untwist') selectTool('untwist', true);
-      SoundFX.playClick(580, 0.04);
-
-      if (state.selectedWireSlot === null) {
-        state.selectedWireSlot = idx;
-      } else if (state.selectedWireSlot === idx) {
-        state.selectedWireSlot = null;
-      } else {
-        const temp = end.wireOrder[state.selectedWireSlot];
-        end.wireOrder[state.selectedWireSlot] = end.wireOrder[idx];
-        end.wireOrder[idx] = temp;
-        state.selectedWireSlot = null;
-        SoundFX.playClick(780, 0.05);
-      }
-      renderWorkbench();
-    }
-
-    function handleWireDragStart(e, idx) {
-      state.draggedWireSlot = idx;
-      e.dataTransfer.effectAllowed = 'move';
-    }
-
-    function handleWireDrop(e, targetIdx) {
-      e.preventDefault();
-      const end = getCurrentEnd();
-      if (end.step !== 3 || state.draggedWireSlot === null) return;
-      if (state.draggedWireSlot !== targetIdx) {
-        const temp = end.wireOrder[state.draggedWireSlot];
-        end.wireOrder[state.draggedWireSlot] = end.wireOrder[targetIdx];
-        end.wireOrder[targetIdx] = temp;
-        SoundFX.playClick(780, 0.05);
-      }
-      state.draggedWireSlot = null;
-      state.selectedWireSlot = null;
-      renderWorkbench();
-    }
-
-    function confirmPinoutOrder() {
-      const end = getCurrentEnd();
-      if (end.step !== 3) return;
-      SoundFX.playClick(680, 0.06);
-      state.selectedWireSlot = null;
-      end.step = 4;
-      selectTool('cutter', true);
-      showToast('Wires aligned flat! Use Flush Cutters to trim tips evenly to 0.5".', 'info');
-      renderWorkbench();
-    }
-
-    function handleTrimWires() {
-      const end = getCurrentEnd();
-      if (end.step !== 4) return;
-      if (state.selectedTool !== 'cutter') {
-        SoundFX.playError();
-        showToast('Select Tool #3 (Flush Cutters) to trim conductors evenly!', 'error');
-        return;
-      }
-      SoundFX.playSnip();
-      end.wiresTrimmed = true;
-      end.step = 5;
-      selectTool('plug', true);
-      showToast('Clean flush cut! Now slide the RJ45 modular plug onto the wires.', 'success');
-      renderWorkbench();
-    }
-
-    function handleInsertPlug() {
-      const end = getCurrentEnd();
-      if (end.step !== 5) return;
-      if (state.selectedTool !== 'plug') {
-        SoundFX.playError();
-        showToast('Select Tool #4 (RJ45 Plug) to slide the connector onto the conductors.', 'error');
-        return;
-      }
-      SoundFX.playClick(460, 0.08);
-      end.plugInserted = true;
-      end.step = 6;
-      selectTool('crimper', true);
-      showToast('All 8 copper tips seated against front housing! Crimp with the Ratchet Crimper.', 'success');
-      renderWorkbench();
-    }
-
-    function handleCrimpPlug() {
-      const end = getCurrentEnd();
-      if (end.step !== 6) return;
-      if (state.selectedTool !== 'crimper') {
-        SoundFX.playError();
-        showToast('Select Tool #5 (Ratchet Crimper) to compress gold pins and strain relief!', 'error');
-        return;
-      }
-
-      SoundFX.playRatchetCrimp();
-      end.crimped = true;
-      end.step = 7;
-
-      const order = getCurrentOrder();
-      if (order.ends.length > 1 && state.activeEndIdx === 0) {
-        showToast('End A crimped! Switching to End B of the cable...', 'success');
-        updateCommsQuote('"End A locked in! Flipping to End B now — double-check the target standard."');
-        setTimeout(() => {
-          state.activeEndIdx = 1;
-          selectTool('stripper', true);
-          updateHeaderUI();
-          renderWorkbench();
-        }, 850);
-      } else {
-        showToast('Termination complete! Connecting cable to Continuity Tester...', 'success');
-        setTimeout(() => {
-          runContinuityTester();
-        }, 650);
-      }
-      renderWorkbench();
-    }
-
-    // =========================================================================
-    // 7. CONTINUITY TESTER & COMPLETION FLOW
-    // =========================================================================
-    function evaluateCableDiagnostics() {
-      const order = getCurrentOrder();
-      const endA = state.endsData[0];
-      const targetA = STANDARDS[order.ends[0]];
-
-      const pinStatus = [];
-      let allPass = true;
-      const faults = [];
-
-      if (order.ends.length === 1) {
-        for (let i = 0; i < 8; i++) {
-          const actualWire = endA.wireOrder[i];
-          const expectedWire = targetA[i];
-          const isMatch = actualWire === expectedWire;
-          if (!isMatch) {
-            allPass = false;
-            faults.push(`Pin ${i + 1}: Expected ${WIRES[expectedWire].short}, got ${WIRES[actualWire].short}`);
-          }
-          pinStatus.push({ pin: i + 1, ok: isMatch, wireA: actualWire, wireB: expectedWire });
-        }
-      } else {
-        const endB = state.endsData[1];
-        const targetB = STANDARDS[order.ends[1]];
-        for (let i = 0; i < 8; i++) {
-          const actualA = endA.wireOrder[i];
-          const actualB = endB.wireOrder[i];
-          const expA = targetA[i];
-          const expB = targetB[i];
-          const isMatch = actualA === expA && actualB === expB;
-          if (!isMatch) {
-            allPass = false;
-            faults.push(`Pin ${i + 1}: End A [${WIRES[actualA].short}] / End B [${WIRES[actualB].short}]`);
-          }
-          pinStatus.push({ pin: i + 1, ok: isMatch, wireA: actualA, wireB: actualB });
-        }
-      }
-
-      if (!allPass) {
-        const a = endA.wireOrder;
-        if (a[2] && a[5] && WIRES[a[2]].pair !== WIRES[a[5]].pair) {
-          faults.unshift('SPLIT PAIR DETECTED: Pins 3 & 6 must share the same twisted pair!');
-        }
-      }
-
-      return { allPass, pinStatus, faults };
-    }
-
-    function runContinuityTester() {
-      state.testerRunning = true;
-      state.testerStep = -1;
-      state.testerResults = evaluateCableDiagnostics();
-      renderWorkbench();
-
-      let step = 0;
-      const interval = setInterval(() => {
-        if (step < 8) {
-          state.testerStep = step;
-          const pinRes = state.testerResults.pinStatus[step];
-          SoundFX.playTesterBeep(step, !pinRes.ok);
-          renderWorkbench();
-          step++;
-        } else {
-          clearInterval(interval);
-          setTimeout(() => {
-            showCompletionModal(state.testerResults);
-          }, 600);
-        }
-      }, 250);
-    }
-
-    function showCompletionModal(diag) {
-      const order = getCurrentOrder();
-      state.totalAttempts++;
-
-      const modal = document.getElementById('result-modal');
-      const icon = document.getElementById('result-icon');
-      const title = document.getElementById('result-title');
-      const subtitle = document.getElementById('result-subtitle');
-      const breakdown = document.getElementById('result-breakdown');
-      const retryBtn = document.getElementById('result-retry-btn');
-      const nextBtn = document.getElementById('result-next-btn');
-      const certBtn = document.getElementById('result-cert-btn');
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      if (diag.allPass) {
-        SoundFX.playSuccess();
-        state.streak++;
-        state.cablesCertified++;
-        const speedBonus = Math.max(40, 180 - state.timerSeconds * 2);
-        const streakBonus = state.streak * 40;
-        const totalEarned = order.baseReward + speedBonus + streakBonus;
-        state.score += totalEarned;
-
-        let justFinishedCampaign = false;
-        if (!state.isSandbox) {
-          state.completedChapters[state.chapterIdx] = true;
-          if (state.chapterIdx === CAMPAIGN_CHAPTERS.length - 1 || state.completedChapters.every(Boolean)) {
-            state.certificateUnlocked = true;
-            justFinishedCampaign = true;
-          }
-        }
-
-        updateHeaderUI();
-
-        icon.textContent = justFinishedCampaign ? '🏅' : '✓';
-        icon.className = 'w-16 h-16 rounded-2xl mx-auto mb-3 flex items-center justify-center text-3xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
-        title.textContent = justFinishedCampaign
-          ? 'Campaign Complete — Master Cabler Certified!'
-          : 'Wiremap & Continuity PASSED!';
-        subtitle.textContent = justFinishedCampaign
-          ? 'All 6 field chapters certified! Your official completion certificate is ready.'
-          : `${order.title} certified to TIA/EIA-${order.ends.join('/')} standard.`;
-
-        breakdown.innerHTML = `
-          <div class="flex justify-between"><span class="text-slate-400">Dispatch Base:</span><span class="text-white">+${order.baseReward} pts</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Speed &amp; Precision:</span><span class="text-sky-400">+${speedBonus} pts</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Streak Bonus (${state.streak}x):</span><span class="text-emerald-400">+${streakBonus} pts</span></div>
-          <div class="border-t border-slate-800 pt-2 flex justify-between font-bold text-sm">
-            <span class="text-slate-200">Total Earned:</span><span class="text-amber-400">+${totalEarned} pts</span>
-          </div>
-        `;
-
-        retryBtn.classList.add('hidden');
-        if (justFinishedCampaign || state.certificateUnlocked) {
-          certBtn.classList.remove('hidden');
-          nextBtn.textContent = state.isSandbox ? 'New Sandbox' : 'Replay / Map';
-        } else {
-          certBtn.classList.add('hidden');
-          nextBtn.textContent = state.isSandbox ? 'Practice Again →' : 'Next Chapter →';
-        }
-      } else {
-        SoundFX.playError();
-        state.streak = 0;
-        updateHeaderUI();
-
-        icon.textContent = '✕';
-        icon.className = 'w-16 h-16 rounded-2xl mx-auto mb-3 flex items-center justify-center text-3xl bg-rose-500/20 text-rose-400 border border-rose-500/40';
-        title.textContent = 'Cable Certification FAILED';
-        subtitle.textContent = 'Wiremap mismatch detected during continuity sweep.';
-
-        breakdown.innerHTML = `
-          <div class="text-rose-400 font-bold mb-1">Diagnostic Fault Log:</div>
-          ${diag.faults.slice(0, 5).map(f => `<div class="text-slate-300">• ${f}</div>`).join('')}
-        `;
-        certBtn.classList.add('hidden');
-        retryBtn.classList.remove('hidden');
-        nextBtn.textContent = 'Skip Chapter';
-      }
-    }
-
-    function closeResultAndOpenCert() {
-      document.getElementById('result-modal').classList.add('hidden');
-      document.getElementById('result-modal').classList.remove('flex');
-      openCertificateModal();
-    }
-
-    function retryCurrentOrder() {
-      document.getElementById('result-modal').classList.add('hidden');
-      document.getElementById('result-modal').classList.remove('flex');
-      if (state.isSandbox) {
-        resetCurrentCable();
-      } else {
-        loadChapter(state.chapterIdx, false);
-      }
-    }
-
-    function nextWorkOrder() {
-      document.getElementById('result-modal').classList.add('hidden');
-      document.getElementById('result-modal').classList.remove('flex');
-      if (state.isSandbox) {
-        openCampaignMap();
-      } else if (state.chapterIdx + 1 < CAMPAIGN_CHAPTERS.length) {
-        loadChapter(state.chapterIdx + 1, true);
-      } else {
-        openCampaignMap();
-      }
-    }
-
-    // =========================================================================
-    // 8. HIGH-RESOLUTION OFFICIAL COMPLETION CERTIFICATE GENERATOR & SHARING
-    // =========================================================================
-    function openCertificateModal() {
-      SoundFX.playClick(660, 0.08);
-      const modal = document.getElementById('certificate-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      // Sync input fields
-      document.getElementById('cert-name-input').value = state.technicianName;
-      document.getElementById('cert-badge-input').value = state.technicianBadge;
-
-      const statusBadge = document.getElementById('cert-status-badge');
-      if (state.certificateUnlocked) {
-        statusBadge.textContent = 'OFFICIAL MASTER CREDENTIAL';
-        statusBadge.className = 'text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-      } else {
-        statusBadge.textContent = 'PREVIEW MODE • COMPLETE CH. 6 TO VERIFY';
-        statusBadge.className = 'text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
-      }
-
-      renderCertificateCanvas();
-    }
-
-    function closeCertificateModal() {
-      SoundFX.playClick();
-      const modal = document.getElementById('certificate-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function renderCertificateCanvas() {
-      const canvas = document.getElementById('certificate-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;  // 1600
-      const H = canvas.height; // 1130
-
-      ctx.clearRect(0, 0, W, H);
-
-      // 1. Rich Parchment / Executive Ivory-Navy Certificate Background
-      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-      bgGrad.addColorStop(0, '#0f172a');
-      bgGrad.addColorStop(0.5, '#131f36');
-      bgGrad.addColorStop(1, '#0b1120');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, W, H);
-
-      // Subtle Guilloche / Circuit Watermark Lines
-      ctx.strokeStyle = 'rgba(217, 179, 98, 0.06)';
-      ctx.lineWidth = 1.5;
-      for (let i = -H; i < W + H; i += 36) {
-        ctx.beginPath();
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i + H * 0.65, H);
-        ctx.stroke();
-      }
-
-      // 2. Ornate Double Gold Guilloche Border
-      ctx.strokeStyle = '#d4af37';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(38, 38, W - 76, H - 76);
-
-      ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(54, 54, W - 108, H - 108);
-
-      // Corner Flourish Brackets
-      const corners = [
-        [54, 54, 1, 1],
-        [W - 54, 54, -1, 1],
-        [54, H - 54, 1, -1],
-        [W - 54, H - 54, -1, -1]
-      ];
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 4;
-      corners.forEach(([cx, cy, dx, dy]) => {
-        ctx.beginPath();
-        ctx.moveTo(cx, cy + dy * 46);
-        ctx.lineTo(cx, cy);
-        ctx.lineTo(cx + dx * 46, cy);
-        ctx.stroke();
-      });
-
-      // 3. Top Guild Crest & Header
-      ctx.save();
-      ctx.fillStyle = 'rgba(212, 175, 55, 0.14)';
-      ctx.beginPath();
-      ctx.arc(W / 2, 138, 46, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#d4af37';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // RJ45 Crest Icon inside circle
-      ctx.fillStyle = '#facc15';
-      ctx.fillRect(W / 2 - 20, 120, 40, 28);
-      ctx.fillStyle = '#0f172a';
-      for (let p = -14; p <= 14; p += 4) {
-        ctx.fillRect(W / 2 + p - 1, 123, 2, 10);
-      }
-      ctx.fillStyle = '#facc15';
-      ctx.fillRect(W / 2 - 8, 148, 16, 10);
-      ctx.restore();
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#d4af37';
-      ctx.font = '700 22px "JetBrains Mono", monospace';
-      ctx.fillText('HORNBILL MYANMAR CABLING & NETWORK INFRASTRUCTURE GUILD', W / 2, 224);
-
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '800 54px "Cinzel", Georgia, serif';
-      ctx.fillText('CERTIFICATE OF MASTER COMPLETION', W / 2, 294);
-
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = '700 20px "JetBrains Mono", monospace';
-      ctx.fillText('STRUCTURED CABLING • RJ45 TERMINATION • TDR SIGNAL DIAGNOSTICS', W / 2, 336);
-
-      // Divider rule
-      const ruleGrad = ctx.createLinearGradient(320, 0, W - 320, 0);
-      ruleGrad.addColorStop(0, 'rgba(212,175,55,0)');
-      ruleGrad.addColorStop(0.5, '#d4af37');
-      ruleGrad.addColorStop(1, 'rgba(212,175,55,0)');
-      ctx.strokeStyle = ruleGrad;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(320, 362);
-      ctx.lineTo(W - 320, 362);
-      ctx.stroke();
-
-      // 4. Presentation Subtext & Recipient Name
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = 'italic 24px "Playfair Display", Georgia, serif';
-      ctx.fillText('This official credential is proudly conferred upon', W / 2, 412);
-
-      // Recipient Custom Name
-      const displayName = (state.technicianName || 'Alex Rivera').toUpperCase();
-      ctx.fillStyle = '#facc15';
-      ctx.font = '700 66px "Cinzel", Georgia, serif';
-      ctx.fillText(displayName, W / 2, 492);
-
-      // Underline beneath name
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.5)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(360, 514);
-      ctx.lineTo(W - 360, 514);
-      ctx.stroke();
-
-      // Badge ID subtitle
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 18px "JetBrains Mono", monospace';
-      ctx.fillText(`FIELD CALLSIGN: ${state.technicianBadge}   •   RANK ACHIEVED: ${getCurrentRank().toUpperCase()}`, W / 2, 548);
-
-      // 5. Endorsed Competencies Paragraph
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '400 21px "Inter", sans-serif';
-      ctx.fillText('Having demonstrated precision workmanship, zero-defect continuity verification, and field mastery across:', W / 2, 602);
-
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = '700 19px "JetBrains Mono", monospace';
-      ctx.fillText('ANSI/TIA-568-D (T568A & T568B)  •  CROSSOVER TRUNKING  •  90W PoE++ SAFETY  •  SPLIT-PAIR TDR FORENSICS', W / 2, 638);
-
-      // 6. Dynamic Telemetry Stats Box
-      const boxX = 180;
-      const boxY = 678;
-      const boxW = W - 360;
-      const boxH = 122;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-      ctx.lineWidth = 1.5;
-      ctx.fillRect(boxX, boxY, boxW, boxH);
-      ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-      const accuracy = state.totalAttempts > 0
-        ? Math.round((state.cablesCertified / state.totalAttempts) * 100)
-        : 100;
-      const completedCount = state.completedChapters.filter(Boolean).length;
-      const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-
-      const stats = [
-        { label: 'CAMPAIGN SCORE', val: `${state.score.toLocaleString()} PTS` },
-        { label: 'CHAPTERS CERTIFIED', val: `${completedCount} / 6` },
-        { label: 'CONTINUITY ACCURACY', val: `${accuracy}%` },
-        { label: 'DATE ISSUED', val: dateStr }
-      ];
-
-      const colW = boxW / stats.length;
-      stats.forEach((st, idx) => {
-        const cx = boxX + colW * idx + colW / 2;
-        if (idx > 0) {
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
-          ctx.beginPath();
-          ctx.moveTo(boxX + colW * idx, boxY + 20);
-          ctx.lineTo(boxX + colW * idx, boxY + boxH - 20);
-          ctx.stroke();
-        }
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '600 15px "JetBrains Mono", monospace';
-        ctx.fillText(st.label, cx, boxY + 46);
-
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = '800 26px "JetBrains Mono", monospace';
-        ctx.fillText(st.val, cx, boxY + 88);
-      });
-
-      // 7. Signatures & Gold Foil Seal
-      // Left Signature: Mr. Aung Kyaw Soe
-      ctx.strokeStyle = '#64748b';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(190, 965);
-      ctx.lineTo(560, 965);
-      ctx.stroke();
-
-      ctx.fillStyle = '#facc15';
-      ctx.font = 'italic 30px "Playfair Display", Georgia, serif';
-      ctx.fillText('Mr. Aung Kyaw Soe', 375, 950);
-
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '700 15px "Inter", sans-serif';
-      ctx.fillText('MR. AUNG KYAW SOE', 375, 992);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 13px "JetBrains Mono", monospace';
-      ctx.fillText('Senior Field Lead / Chief Instructor', 375, 1014);
-
-      // Center Gold Foil Seal + Ribbons
-      const sealX = W / 2;
-      const sealY = 945;
-
-      // Ribbons
-      ctx.fillStyle = '#b45309';
-      ctx.beginPath();
-      ctx.moveTo(sealX - 28, sealY + 35);
-      ctx.lineTo(sealX - 46, sealY + 115);
-      ctx.lineTo(sealX - 20, sealY + 100);
-      ctx.lineTo(sealX - 4, sealY + 118);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(sealX + 28, sealY + 35);
-      ctx.lineTo(sealX + 46, sealY + 115);
-      ctx.lineTo(sealX + 20, sealY + 100);
-      ctx.lineTo(sealX + 4, sealY + 118);
-      ctx.closePath();
-      ctx.fill();
-
-      // Starburst Gold Foil Medal
-      const sealGrad = ctx.createRadialGradient(sealX - 15, sealY - 15, 10, sealX, sealY, 64);
-      sealGrad.addColorStop(0, '#fef08a');
-      sealGrad.addColorStop(0.5, '#eab308');
-      sealGrad.addColorStop(1, '#a16207');
-      ctx.fillStyle = sealGrad;
-      ctx.beginPath();
-      const spikes = 24;
-      for (let i = 0; i < spikes * 2; i++) {
-        const r = i % 2 === 0 ? 62 : 55;
-        const angle = (i * Math.PI) / spikes;
-        const sx = sealX + Math.cos(angle) * r;
-        const sy = sealY + Math.sin(angle) * r;
-        if (i === 0) ctx.moveTo(sx, sy);
-        else ctx.lineTo(sx, sy);
-      }
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = '#713f12';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(sealX, sealY, 44, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = '#422006';
-      ctx.font = '800 14px "JetBrains Mono", monospace';
-      ctx.fillText('TIA-568', sealX, sealY - 6);
-      ctx.font = '700 12px "JetBrains Mono", monospace';
-      ctx.fillText('VERIFIED', sealX, sealY + 12);
-
-      // Right Signature: Mr. Tin Htoo Zaw
-      ctx.strokeStyle = '#64748b';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(W - 560, 965);
-      ctx.lineTo(W - 190, 965);
-      ctx.stroke();
-
-      ctx.fillStyle = '#facc15';
-      ctx.font = 'italic 30px "Playfair Display", Georgia, serif';
-      ctx.fillText('Mr. Tin Htoo Zaw', W - 375, 950);
-
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '700 15px "Inter", sans-serif';
-      ctx.fillText('MR. TIN HTOO ZAW', W - 375, 992);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 13px "JetBrains Mono", monospace';
-      ctx.fillText('Director of Engineering / Chief Network Architect', W - 375, 1014);
-
-      // Bottom Credential Verification ID
-      ctx.fillStyle = '#64748b';
-      ctx.font = '600 14px "JetBrains Mono", monospace';
-      ctx.fillText(`CREDENTIAL ID: ${state.credentialId}   •   HORNBILL MYANMAR • NETCRIMP PRO CERTIFICATION REGISTRY`, W / 2, H - 68);
-    }
-
-    function downloadCertificatePNG() {
-      SoundFX.playSuccess();
-      renderCertificateCanvas();
-      const canvas = document.getElementById('certificate-canvas');
-      const safeName = (state.technicianName || 'Technician').replace(/[^a-z0-9]/gi, '_');
-      const link = document.createElement('a');
-      link.download = `NetCrimp-Pro-Certificate-${safeName}.png`;
-      link.href = canvas.toDataURL('image/png');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast(`Downloaded NetCrimp-Pro-Certificate-${safeName}.png!`, 'success');
-    }
-
-    function printCertificatePDF() {
-      SoundFX.playClick();
-      renderCertificateCanvas();
-      const canvas = document.getElementById('certificate-canvas');
-      const printImg = document.getElementById('print-certificate-img');
-      printImg.src = canvas.toDataURL('image/png');
-      setTimeout(() => {
-        window.print();
-      }, 150);
-    }
-
-    function getShareSummaryText() {
-      const rank = getCurrentRank();
-      const chaptersDone = state.completedChapters.filter(Boolean).length;
-      return `🏅 Official Master Cabler Certification — Hornbill Myanmar (NetCrimp Pro: Wire the World)!\n` +
-        `👤 Technician: ${state.technicianName} (${state.technicianBadge})\n` +
-        `🏆 Rank: ${rank} | Score: ${state.score.toLocaleString()} PTS (${chaptersDone}/6 Chapters)\n` +
-        `✅ Standards: ANSI/TIA-568-D (T568A & T568B), Crossover Trunking, 90W PoE++, Split-Pair TDR Forensics\n` +
-        `🔐 Credential ID: ${state.credentialId}`;
-    }
-
-    async function nativeShareCertificate() {
-      SoundFX.playClick();
-      renderCertificateCanvas();
-      const canvas = document.getElementById('certificate-canvas');
-      const shareText = getShareSummaryText();
-
-      try {
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-        const safeName = (state.technicianName || 'Technician').replace(/[^a-z0-9]/gi, '_');
-        const file = new File([blob], `NetCrimp-Pro-Certificate-${safeName}.png`, { type: 'image/png' });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: 'NetCrimp Pro — Master Cabler Certificate',
-            text: shareText,
-            files: [file]
-          });
-          showToast('Certificate shared successfully!', 'success');
-          return;
-        } else if (navigator.share) {
-          await navigator.share({
-            title: 'NetCrimp Pro — Master Cabler Certificate',
-            text: shareText
-          });
-          showToast('Credential summary shared!', 'success');
-          return;
-        }
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-
-      // Fallback to clipboard copy if Web Share API is unavailable in iframe
-      copyCredentialSummary();
-    }
-
-    function copyCredentialSummary() {
-      SoundFX.playClick();
-      const text = getShareSummaryText();
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('Shareable credential summary copied to clipboard!', 'success');
-      } catch (e) {
-        showToast('Unable to copy automatically — please download PNG!', 'warning');
-      }
-      document.body.removeChild(textarea);
-    }
-
-    function shareToSocial(platform) {
-      SoundFX.playClick();
-      const text = encodeURIComponent(getShareSummaryText());
-      const url = platform === 'linkedin'
-        ? `https://www.linkedin.com/feed/?shareActive=true&text=${text}`
-        : `https://twitter.com/intent/tweet?text=${text}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
-
-    // =========================================================================
-    // 9. MAIN WORKBENCH VISUAL RENDERER
-    // =========================================================================
-    function renderWorkbench() {
-      renderStepper();
-      renderPrimaryAction();
-
-      const order = getCurrentOrder();
-      const end = getCurrentEnd();
-      const targetStd = order.ends[state.activeEndIdx];
-      const endLabel = state.activeEndIdx === 0 ? 'END A' : 'END B';
-
-      const stepBadge = document.getElementById('step-badge');
-      const instTitle = document.getElementById('instruction-title');
-      const instDesc = document.getElementById('instruction-desc');
-      const calBar = document.getElementById('stripper-calibration');
-      const viewport = document.getElementById('visual-bench-content');
-
-      calBar.style.display = (end.step === 1 && state.forensicSolved) ? 'flex' : 'none';
-
-      // Forensic Diagnostic Stage (Chapter 5 Intro)
-      if (!state.forensicSolved) {
-        stepBadge.textContent = 'TDR FORENSICS';
-        instTitle.textContent = 'Diagnose Sabotaged Metro Transit Patch Lead';
-        instDesc.innerHTML = 'Inspect the failed RJ45 pinout below and identify the wiring defect causing 68% packet loss.';
-
-        const faultyPins = ['WO', 'O', 'WG', 'B', 'WB', 'B', 'WBR', 'BR']; // Split/faulty pair on Pin 6
-        viewport.innerHTML = `
-          <div class="w-full max-w-2xl bg-[#0e141d] border border-amber-500/40 rounded-2xl p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-mono-tech font-bold text-amber-400">🔍 TDR WIREMAP CAPTURE — FAULTY CABLE #MT-04</span>
-              <span class="text-[11px] font-mono-tech text-rose-400">NEXT CROSSTALK FAIL</span>
-            </div>
-            <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-4">
-              ${faultyPins.map((code, idx) => `
-                <div class="bg-slate-900 border ${idx === 2 || idx === 5 ? 'border-rose-500/70' : 'border-slate-800'} rounded-lg p-2 text-center">
-                  <div class="text-[10px] font-mono-tech text-slate-400">PIN ${idx + 1}</div>
-                  <div class="h-4 my-1.5 rounded ${WIRES[code].css}"></div>
-                  <div class="text-[10px] font-mono-tech font-bold text-slate-200">${WIRES[code].short}</div>
-                </div>
-              `).join('')}
-            </div>
-            <div class="text-xs font-semibold text-slate-200 mb-2">What is the root cause of this fault?</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button onclick="solveForensicStep(false)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left text-xs text-slate-200">
-                A) Open circuit on Pin 1 (White/Orange)
-              </button>
-              <button onclick="solveForensicStep(true)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-sky-900/50 border border-slate-700 hover:border-sky-400 text-left text-xs text-slate-200">
-                B) Split Pair / Mismatched Pair on Pins 3 &amp; 6
-              </button>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      if (state.testerRunning) {
-        stepBadge.textContent = 'CERTIFYING';
-        instTitle.textContent = 'Fluke MicroScanner — Continuity & Wiremap Sweep';
-        instDesc.textContent = 'Testing Pins 1 through 8 for continuity, shorts, crossed pairs, and split pairs...';
-        viewport.innerHTML = renderTesterView();
-        return;
-      }
-
-      if (end.step === 1) {
-        stepBadge.textContent = `${endLabel} • STEP 1/6`;
-        instTitle.textContent = 'Strip Outer Cat6 PVC Jacket';
-        const safeRange = order.chapter === 4 ? '4–6 (90W PoE++ Safe)' : '4–7';
-        instDesc.innerHTML = `Set blade depth to <strong>${safeRange}</strong> and click the glowing <span class="text-sky-400 font-semibold">1.25" Strip Ring</span> on the cable.`;
-
-        viewport.innerHTML = `
-          <div class="w-full flex flex-col items-center justify-center py-6">
-            ${end.nickedWireIndex >= 0 ? `
-              <div class="mb-4 px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold">
-                ⚠ Nicked copper conductor detected! Click "Scrap &amp; Cut Fresh End" above to start cleanly.
-              </div>
-            ` : ''}
-
-            <div class="w-full max-w-2xl flex items-center relative">
-              <div class="h-16 flex-1 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-l-xl border-y border-l border-slate-500/40 flex items-center px-6 shadow-xl relative">
-                <span class="font-mono-tech text-xs tracking-widest text-slate-300/80">CAT6 UTP 23AWG 4PR EIA/TIA-568-D VERIFIED</span>
-              </div>
-
-              <button onclick="handleStripAction()" title="Click with Jacket Stripper to score & strip"
-                class="h-20 w-8 -mx-1 z-10 rounded-lg border-2 border-dashed border-amber-400 bg-amber-400/20 hover:bg-amber-400/35 flex flex-col items-center justify-center cursor-pointer animate-target transition">
-                <span class="text-[9px] font-mono-tech font-bold text-amber-300 rotate-90">STRIP</span>
-              </button>
-
-              <div onclick="handleStripAction()" class="h-16 w-44 sm:w-56 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-r-xl border-y border-r border-slate-500/40 flex items-center justify-center cursor-pointer hover:opacity-90">
-                <span class="text-[11px] font-mono-tech text-slate-400">1.25" Jacket Tip</span>
-              </div>
-            </div>
-          </div>
-        `;
-      } else if (end.step === 2) {
-        stepBadge.textContent = `${endLabel} • STEP 2/6`;
-        instTitle.textContent = 'Untwist & Straighten the 4 Twisted Pairs';
-        instDesc.innerHTML = `Click each twisted pair below to untwist and flatten the copper conductors.`;
-
-        viewport.innerHTML = `
-          <div class="w-full max-w-3xl flex flex-col sm:flex-row items-center gap-4 py-4">
-            <div class="w-full sm:w-44 h-16 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-xl border border-slate-500/40 flex items-center justify-center shrink-0 shadow-lg">
-              <span class="font-mono-tech text-xs text-slate-300">CAT6 JACKET</span>
-            </div>
-
-            <div class="flex-1 w-full grid grid-cols-1 gap-2.5">
-              ${end.pairs.map((p, idx) => `
-                <button onclick="handleUntwistPair(${idx})"
-                  class="w-full p-2.5 rounded-xl border transition flex items-center justify-between ${
-                    p.untwisted
-                      ? 'bg-slate-900/80 border-emerald-500/40 cursor-default'
-                      : 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 hover:border-sky-400 cursor-pointer'
-                  }">
-                  <div class="flex items-center gap-3 flex-1">
-                    <span class="text-xs font-mono-tech font-bold w-24 text-left ${p.untwisted ? 'text-emerald-400' : 'text-slate-200'}">${p.label}</span>
-                    ${p.untwisted ? `
-                      <div class="flex-1 flex flex-col gap-1.5">
-                        <div class="h-2.5 rounded-full ${WIRES[p.wires[0]].css} shadow-sm"></div>
-                        <div class="h-2.5 rounded-full ${WIRES[p.wires[1]].css} shadow-sm"></div>
-                      </div>
-                    ` : `
-                      <div class="flex-1 flex items-center gap-1">
-                        ${Array.from({length: 7}).map((_, k) => `
-                          <div class="h-4 flex-1 rounded-full ${k % 2 === 0 ? WIRES[p.wires[0]].css : WIRES[p.wires[1]].css} transform ${k % 2 === 0 ? 'rotate-6' : '-rotate-6'}"></div>
-                        `).join('')}
-                      </div>
-                    `}
-                  </div>
-                  <span class="ml-3 text-[11px] font-mono-tech px-2 py-0.5 rounded ${
-                    p.untwisted ? 'bg-emerald-500/20 text-emerald-300' : 'bg-sky-500/20 text-sky-300'
-                  }">
-                    ${p.untwisted ? '✓ Straight' : 'Click to Untwist'}
-                  </span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      } else if (end.step === 3) {
-        stepBadge.textContent = `${endLabel} • STEP 3/6`;
-        instTitle.textContent = `Arrange Conductors for ${targetStd} (Pins 1 to 8)`;
-        instDesc.innerHTML = `Click or drag wires to swap positions into exact <strong>${targetStd}</strong> pin order. Pin 1 is at the top.`;
-
-        const targetArr = STANDARDS[targetStd];
-
-        viewport.innerHTML = `
-          <div class="w-full max-w-3xl flex flex-col sm:flex-row items-center gap-4 py-2">
-            <div class="w-full sm:w-40 h-20 sm:h-64 bg-gradient-to-r sm:bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-xl border border-slate-500/40 flex flex-col items-center justify-center shrink-0 shadow-lg p-2 text-center">
-              <span class="font-mono-tech text-xs font-bold text-slate-200">CAT6</span>
-              <span class="font-mono-tech text-[10px] text-sky-400 mt-1">TARGET: ${targetStd}</span>
-            </div>
-
-            <div class="flex-1 w-full space-y-1.5">
-              ${end.wireOrder.map((code, idx) => {
-                const w = WIRES[code];
-                const isSelected = state.selectedWireSlot === idx;
-                const isMatch = targetArr[idx] === code;
-                return `
-                  <div draggable="true"
-                    ondragstart="handleWireDragStart(event, ${idx})"
-                    ondragover="event.preventDefault()"
-                    ondrop="handleWireDrop(event, ${idx})"
-                    onclick="handleWireSlotClick(${idx})"
-                    class="wire-slot cursor-pointer flex items-center gap-2.5 bg-slate-900/90 border ${
-                      isSelected ? 'selected-wire border-amber-400' : 'border-slate-800 hover:border-slate-600'
-                    } rounded-lg px-2.5 py-1.5">
-                    <span class="w-12 font-mono-tech text-xs font-bold ${isMatch ? 'text-emerald-400' : 'text-slate-400'}">
-                      PIN ${idx + 1}
-                    </span>
-                    <div class="flex-1 h-4 rounded-full ${w.css} shadow-inner border border-black/20"></div>
-                    <span class="w-28 text-right font-mono-tech text-xs font-semibold text-slate-200">${w.name}</span>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      } else if (end.step === 4) {
-        stepBadge.textContent = `${endLabel} • STEP 4/6`;
-        instTitle.textContent = 'Trim Aligned Conductors Flush (0.5" Exposed)';
-        instDesc.innerHTML = `Select <span class="text-rose-400 font-semibold">Flush Cutters</span> and click the red trim line so the jacket locks inside the RJ45 strain relief.`;
-
-        viewport.innerHTML = `
-          <div class="w-full max-w-3xl flex items-center py-4">
-            <div class="w-44 h-48 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-l-xl border border-slate-500/40 flex items-center justify-center shrink-0 shadow-lg">
-              <span class="font-mono-tech text-xs text-slate-200">CAT6 JACKET</span>
-            </div>
-
-            <div class="flex-1 flex flex-col gap-2 py-2 relative">
-              ${end.wireOrder.map(code => `
-                <div class="flex items-center">
-                  <div class="h-3.5 w-44 ${WIRES[code].css} rounded-l-sm"></div>
-                  <div class="h-3.5 flex-1 ${WIRES[code].css} opacity-75 rounded-r-full"></div>
-                </div>
-              `).join('')}
-
-              <button onclick="handleTrimWires()" title="Click with Flush Cutters to trim evenly"
-                class="absolute left-44 top-0 bottom-0 w-7 -ml-3.5 border-2 border-dashed border-rose-500 bg-rose-500/20 hover:bg-rose-500/35 rounded-lg flex items-center justify-center cursor-pointer animate-target">
-                <span class="text-[10px] font-mono-tech font-bold text-rose-300 -rotate-90 whitespace-nowrap">✂ TRIM 0.5"</span>
-              </button>
-            </div>
-          </div>
-        `;
-      } else if (end.step === 5 || end.step === 6) {
-        const isStep5 = end.step === 5;
-        stepBadge.textContent = `${endLabel} • STEP ${end.step}/6`;
-        instTitle.textContent = isStep5
-          ? 'Insert Conductors into Clear RJ45 Plug'
-          : 'Crimp Gold Contacts & Strain Relief Latch';
-        instDesc.innerHTML = isStep5
-          ? 'Click the translucent <strong>8P8C RJ45 Modular Plug</strong> on the right to slide it firmly over all 8 wires.'
-          : 'Select the <strong>Ratchet Crimper</strong> and click the RJ45 plug to seat all 8 gold blades into the conductors.';
-
-        viewport.innerHTML = `
-          <div class="w-full max-w-3xl flex flex-col sm:flex-row items-center justify-center gap-4 py-4">
-            <div class="flex items-center">
-              <div class="w-40 h-44 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-l-xl border border-slate-500/40 flex items-center justify-center shadow-lg">
-                <span class="font-mono-tech text-xs text-slate-200">CAT6 JACKET</span>
-              </div>
-              <div class="w-24 flex flex-col gap-2 py-2 bg-slate-900/40 border-y border-slate-800">
-                ${end.wireOrder.map(code => `
-                  <div class="h-3.5 w-full ${WIRES[code].css}"></div>
-                `).join('')}
-              </div>
-            </div>
-
-            <div onclick="${isStep5 ? 'handleInsertPlug()' : 'handleCrimpPlug()'}"
-              class="cursor-pointer transition transform hover:scale-105 ${isStep5 ? 'ml-4 animate-target' : '-ml-6'} relative w-48 h-48 rounded-r-2xl rounded-l-md bg-sky-200/15 border-2 ${
-                isStep5 ? 'border-emerald-400/80' : 'border-purple-400/90 shadow-lg shadow-purple-500/20'
-              } backdrop-blur-sm p-3 flex flex-col justify-between">
-              <div class="flex items-center justify-between text-[10px] font-mono-tech text-sky-200">
-                <span>8P8C RJ45</span>
-                <span>${isStep5 ? 'CLICK TO SLIDE ON' : 'CLICK TO CRIMP'}</span>
-              </div>
-
-              <div class="space-y-1.5 my-auto">
-                ${end.wireOrder.map(code => `
-                  <div class="flex items-center justify-between gap-1">
-                    <div class="h-2.5 flex-1 rounded-sm ${isStep5 ? 'bg-slate-800/60' : WIRES[code].css}"></div>
-                    <div class="w-6 h-2.5 rounded-sm bg-gradient-to-r from-amber-300 to-yellow-500 border border-yellow-600 shadow-sm"></div>
-                  </div>
-                `).join('')}
-              </div>
-
-              <div class="text-[10px] font-mono-tech text-center text-slate-300 bg-slate-900/60 rounded py-0.5">
-                ${isStep5 ? 'Clip Facing Down' : 'Ready for Crimp'}
-              </div>
-            </div>
-          </div>
-        `;
-      } else {
-        viewport.innerHTML = `
-          <div class="text-center py-10">
-            <div class="text-emerald-400 font-bold text-lg">End Terminated!</div>
-            <p class="text-xs text-slate-400 mt-1">Preparing next stage...</p>
-          </div>
-        `;
-      }
-    }
-
-    function renderTesterView() {
-      const order = getCurrentOrder();
-      const diag = state.testerResults;
-      const activePin = state.testerStep;
-
-      return `
-        <div class="w-full max-w-2xl grid grid-cols-2 gap-4 sm:gap-8 py-2">
-          <div class="bg-[#0e131a] border-2 border-slate-700 rounded-2xl p-4 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-              <span class="font-mono-tech text-xs font-bold text-sky-400">MAIN UNIT (END A)</span>
-              <span class="w-2.5 h-2.5 rounded-full led-green-on"></span>
-            </div>
-            <div class="space-y-2">
-              ${diag.pinStatus.map((p, idx) => {
-                const lit = idx <= activePin;
-                const isCurrent = idx === activePin;
-                const ledClass = !lit ? 'bg-slate-800' : (p.ok ? 'led-green-on' : 'led-red-on');
-                return `
-                  <div class="flex items-center justify-between px-2.5 py-1 rounded-lg ${isCurrent ? 'bg-slate-800/90' : 'bg-slate-900/50'}">
-                    <span class="font-mono-tech text-xs text-slate-300">PIN ${p.pin} <span class="text-slate-500">(${WIRES[p.wireA].short})</span></span>
-                    <span class="w-3.5 h-3.5 rounded-full transition-all ${ledClass}"></span>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <div class="bg-[#0e131a] border-2 border-slate-700 rounded-2xl p-4 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-              <span class="font-mono-tech text-xs font-bold text-amber-400">${order.ends.length > 1 ? 'REMOTE (END B)' : `REF (${order.ends[0]})`}</span>
-              <span class="w-2.5 h-2.5 rounded-full led-amber-on"></span>
-            </div>
-            <div class="space-y-2">
-              ${diag.pinStatus.map((p, idx) => {
-                const lit = idx <= activePin;
-                const isCurrent = idx === activePin;
-                const ledClass = !lit ? 'bg-slate-800' : (p.ok ? 'led-green-on' : 'led-red-on');
-                return `
-                  <div class="flex items-center justify-between px-2.5 py-1 rounded-lg ${isCurrent ? 'bg-slate-800/90' : 'bg-slate-900/50'}">
-                    <span class="font-mono-tech text-xs text-slate-300">PIN ${p.pin} <span class="text-slate-500">(${WIRES[p.wireB].short})</span></span>
-                    <span class="w-3.5 h-3.5 rounded-full transition-all ${ledClass}"></span>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderPrimaryAction() {
-      const end = getCurrentEnd();
-      const area = document.getElementById('primary-action-area');
-      if (!state.forensicSolved) {
-        area.innerHTML = `<span class="text-xs font-mono-tech text-amber-400 px-3 py-2">Complete TDR Diagnosis Above</span>`;
-        return;
-      }
-      if (state.testerRunning) {
-        area.innerHTML = `<span class="text-xs font-mono-tech text-sky-400 px-3 py-2">Testing Continuity...</span>`;
-        return;
-      }
-
-      if (end.step === 1) {
-        area.innerHTML = `<button onclick="handleStripAction()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">Strip Jacket →</button>`;
-      } else if (end.step === 2) {
-        area.innerHTML = `<button onclick="untwistAllPairsShortcut()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">Untwist All Pairs →</button>`;
-      } else if (end.step === 3) {
-        area.innerHTML = `<button onclick="confirmPinoutOrder()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">Confirm Pinout Order →</button>`;
-      } else if (end.step === 4) {
-        area.innerHTML = `<button onclick="handleTrimWires()" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs sm:text-sm shadow-lg transition">Flush Trim Wires →</button>`;
-      } else if (end.step === 5) {
-        area.innerHTML = `<button onclick="handleInsertPlug()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">Slide RJ45 Plug →</button>`;
-      } else if (end.step === 6) {
-        area.innerHTML = `<button onclick="handleCrimpPlug()" class="px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs sm:text-sm shadow-lg transition">Crimp Connector ⚡</button>`;
-      } else {
-        area.innerHTML = '';
-      }
-    }
-
-    // =========================================================================
-    // 10. PINOUT GUIDE & TOASTS
-    // =========================================================================
-    function populatePinoutGuide() {
-      const renderList = (stdKey, elemId) => {
-        const el = document.getElementById(elemId);
-        el.innerHTML = STANDARDS[stdKey].map((code, idx) => {
-          const w = WIRES[code];
-          return `
-            <li class="flex items-center gap-2 bg-slate-900/90 px-2 py-1 rounded border border-slate-800/80">
-              <span class="text-slate-400 w-5">${idx + 1}.</span>
-              <span class="w-8 h-3 rounded-sm ${w.css} inline-block border border-black/30"></span>
-              <span class="text-slate-200">${w.name}</span>
-            </li>
-          `;
-        }).join('');
-      };
-      renderList('T568A', 'guide-t568a-list');
-      renderList('T568B', 'guide-t568b-list');
-    }
-
-    function togglePinoutModal() {
-      SoundFX.playClick();
-      const modal = document.getElementById('pinout-modal');
-      const isHidden = modal.classList.contains('hidden');
-      if (isHidden) {
+    function toggleManualModal(show) {
+      const modal = document.getElementById('manualModal');
+      if (show) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       } else {
@@ -2380,26 +951,622 @@
       }
     }
 
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const styles = {
-        info: 'bg-slate-800/95 border-slate-600 text-slate-100',
-        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
-        warning: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
-        error: 'bg-rose-950/95 border-rose-500/60 text-rose-200'
-      };
-      toast.className = `px-4 py-2 rounded-xl border text-xs font-medium shadow-2xl backdrop-blur transition-all duration-300 ${styles[type] || styles.info}`;
-      toast.textContent = msg;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 2800);
+    function renderFieldManual() {
+      const grid = document.getElementById('manualContentGrid');
+      grid.innerHTML = DEVICES.map(dev => `
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center">
+                  ${dev.svg}
+                </div>
+                <div>
+                  <h4 class="font-display font-bold text-white text-base">${dev.name}</h4>
+                  <span class="text-[11px] font-mono text-slate-400">${dev.tagline}</span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold ${dev.badgeClass}">
+                ${dev.layer}
+              </span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed mt-2">
+              ${dev.description}
+            </p>
+          </div>
+        </div>
+      `).join('');
     }
 
-    window.onload = initGame;
+    function renderDeviceCards() {
+      const grid = document.getElementById('deviceGrid');
+      grid.innerHTML = DEVICES.map(dev => `
+        <button 
+          id="btn-device-${dev.id}"
+          onclick="handleDeviceChoice('${dev.id}')"
+          class="device-card text-left bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center gap-3.5 relative overflow-hidden cursor-pointer group"
+        >
+          <div class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 group-hover:border-slate-700 flex items-center justify-center shrink-0 transition">
+            ${dev.svg}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="font-display font-bold text-white text-base truncate">${dev.name}</span>
+              <span class="px-2 py-0.5 rounded border text-[10px] font-mono shrink-0 ${dev.badgeClass}">
+                ${dev.layer.split('•')[0].trim()}
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 truncate">${dev.tagline}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // ==================== 6. GAMEPLAY FLOW ====================
+    function startGame() {
+      const input = document.getElementById('learnerNameInput');
+      const nameVal = input.value.trim();
+      const errMsg = document.getElementById('nameErrorMsg');
+
+      if (!nameVal) {
+        errMsg.classList.remove('hidden');
+        input.classList.add('border-rose-500', 'animate-shake');
+        setTimeout(() => input.classList.remove('animate-shake'), 500);
+        input.focus();
+        playErrorSound();
+        return;
+      }
+
+      errMsg.classList.add('hidden');
+      input.classList.remove('border-rose-500');
+
+      initAudio();
+      playSuccessSound();
+
+      // Shuffle scenarios slightly while keeping balanced variety
+      gameState = {
+        learnerName: nameVal,
+        currentIndex: 0,
+        score: 0,
+        streak: 0,
+        correctCount: 0,
+        answeredCurrent: false,
+        shuffledScenarios: [...SCENARIOS].sort(() => Math.random() - 0.5)
+      };
+
+      document.getElementById('hudLearnerName').textContent = gameState.learnerName;
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+
+      loadScenario();
+    }
+
+    function loadScenario() {
+      const q = gameState.shuffledScenarios[gameState.currentIndex];
+      gameState.answeredCurrent = false;
+
+      // Update HUD
+      const total = gameState.shuffledScenarios.length;
+      document.getElementById('questionNumberHud').textContent = gameState.currentIndex + 1;
+      const pct = Math.round((gameState.currentIndex / total) * 100);
+      document.getElementById('progressPercentText').textContent = `${pct}%`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+      document.getElementById('scoreDisplay').textContent = gameState.score;
+      document.getElementById('streakDisplay').textContent = `🔥 ${gameState.streak}x`;
+
+      // Populate Ticket
+      document.getElementById('ticketId').textContent = q.id;
+      document.getElementById('ticketDepartment').textContent = q.dept;
+      document.getElementById('callerAvatar').textContent = q.avatar;
+      document.getElementById('callerName').textContent = `${q.caller} says:`;
+      document.getElementById('scenarioText').textContent = q.text;
+      document.getElementById('clueText').textContent = `Field Note: ${q.clue}`;
+
+      // Mini Diagram
+      document.getElementById('leftNodeIcon').textContent = q.leftIcon;
+      document.getElementById('leftNodeLabel').textContent = q.leftLabel;
+      document.getElementById('rightNodeIcon').textContent = q.rightIcon;
+      document.getElementById('rightNodeLabel').textContent = q.rightLabel;
+      
+      const mysterySlot = document.getElementById('mysterySlot');
+      mysterySlot.innerHTML = '?';
+      mysterySlot.className = 'z-10 w-12 h-12 rounded-xl border-2 border-dashed border-sky-400/70 bg-sky-500/10 flex items-center justify-center text-sky-400 font-display font-bold text-lg shadow-lg';
+
+      // Reset Device Buttons
+      DEVICES.forEach(dev => {
+        const btn = document.getElementById(`btn-device-${dev.id}`);
+        btn.disabled = false;
+        btn.className = 'device-card text-left bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center gap-3.5 relative overflow-hidden cursor-pointer group';
+      });
+
+      // Hide Feedback Panel
+      document.getElementById('feedbackPanel').classList.add('hidden');
+    }
+
+    function handleDeviceChoice(selectedId) {
+      if (gameState.answeredCurrent) return;
+      gameState.answeredCurrent = true;
+
+      const q = gameState.shuffledScenarios[gameState.currentIndex];
+      const isCorrect = selectedId === q.answer;
+      const correctDevice = DEVICES.find(d => d.id === q.answer);
+      const selectedDevice = DEVICES.find(d => d.id === selectedId);
+
+      // Disable all cards and highlight correct/wrong
+      DEVICES.forEach(dev => {
+        const btn = document.getElementById(`btn-device-${dev.id}`);
+        btn.disabled = true;
+        if (dev.id === q.answer) {
+          btn.className = 'text-left bg-emerald-950/60 border-2 border-emerald-400 rounded-2xl p-4 flex items-center gap-3.5 relative overflow-hidden shadow-[0_0_20px_rgba(16,185,129,0.25)]';
+        } else if (dev.id === selectedId && !isCorrect) {
+          btn.className = 'text-left bg-rose-950/60 border-2 border-rose-500 rounded-2xl p-4 flex items-center gap-3.5 relative overflow-hidden animate-shake';
+        } else {
+          btn.className = 'text-left bg-slate-900/40 border border-slate-800/50 opacity-50 rounded-2xl p-4 flex items-center gap-3.5 relative overflow-hidden';
+        }
+      });
+
+      // Update Mystery Slot in Topology Diagram
+      const mysterySlot = document.getElementById('mysterySlot');
+      mysterySlot.innerHTML = correctDevice.svg;
+      mysterySlot.className = 'z-10 w-12 h-12 rounded-xl border-2 border-emerald-400 bg-emerald-500/20 flex items-center justify-center shadow-lg';
+
+      // Feedback Panel UI
+      const panel = document.getElementById('feedbackPanel');
+      const icon = document.getElementById('feedbackIcon');
+      const title = document.getElementById('feedbackTitle');
+      const badge = document.getElementById('feedbackPointsBadge');
+      const explanation = document.getElementById('feedbackExplanation');
+      const nextBtn = document.getElementById('nextQuestionBtn');
+
+      panel.classList.remove('hidden');
+
+      if (isCorrect) {
+        playSuccessSound();
+        gameState.streak += 1;
+        gameState.correctCount += 1;
+        const pointsEarned = 100 + (gameState.streak > 1 ? (gameState.streak - 1) * 20 : 0);
+        gameState.score += pointsEarned;
+
+        panel.className = 'rounded-2xl p-5 sm:p-6 border border-emerald-500/40 bg-emerald-950/40 shadow-2xl transition-all animate-pop';
+        icon.className = 'w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-2xl shrink-0';
+        icon.textContent = '🎉';
+        title.textContent = `Ticket Resolved! (${correctDevice.name})`;
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300';
+        badge.textContent = `+${pointsEarned} PTS`;
+        explanation.textContent = q.successMsg;
+      } else {
+        playErrorSound();
+        gameState.streak = 0;
+
+        panel.className = 'rounded-2xl p-5 sm:p-6 border border-rose-500/40 bg-rose-950/40 shadow-2xl transition-all animate-pop';
+        icon.className = 'w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-2xl shrink-0';
+        icon.textContent = '💥';
+        title.textContent = `Oops! ${selectedDevice.name} caused a meltdown!`;
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-rose-500/20 text-rose-300';
+        badge.textContent = `0 PTS • Streak Reset`;
+        const specificHint = q.failHints[selectedId] || `A ${selectedDevice.name} isn't suited for this task.`;
+        explanation.innerHTML = `${specificHint} <strong class="text-emerald-300 block mt-1">Correct Device: ${correctDevice.name} (${correctDevice.layer})</strong>`;
+      }
+
+      // Update HUD immediately
+      document.getElementById('scoreDisplay').textContent = gameState.score;
+      document.getElementById('streakDisplay').textContent = `🔥 ${gameState.streak}x`;
+
+      // Update Next button text on last question
+      if (gameState.currentIndex === gameState.shuffledScenarios.length - 1) {
+        nextBtn.textContent = 'Claim Certificate 🏆';
+      } else {
+        nextBtn.textContent = 'Next Ticket →';
+      }
+
+      // Scroll gently into view on smaller screens
+      setTimeout(() => {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+    }
+
+    function nextQuestion() {
+      gameState.currentIndex += 1;
+      if (gameState.currentIndex < gameState.shuffledScenarios.length) {
+        loadScenario();
+      } else {
+        finishGame();
+      }
+    }
+
+    function confirmResetToHome() {
+      // Directly go back to start screen cleanly
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+    }
+
+    function restartGame() {
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+    }
+
+    // ==================== 7. COMPLETION & CERTIFICATE GENERATION ====================
+    function getRankDetails(correct, total) {
+      const pct = Math.round((correct / total) * 100);
+      if (pct === 100) {
+        return {
+          title: 'Grand Wizard of Packets',
+          subtitle: 'Flawless 100% score! Not a single dropped frame or broadcast storm on your watch.'
+        };
+      } else if (pct >= 80) {
+        return {
+          title: 'Senior Network Architect',
+          subtitle: 'Outstanding diagnostic instincts! You kept the office online and the hackers out.'
+        };
+      } else if (pct >= 55) {
+        return {
+          title: 'Certified Cable Whisperer',
+          subtitle: 'Solid troubleshooting! A couple of rogue packets escaped, but you saved the day.'
+        };
+      } else {
+        return {
+          title: 'Brave IT Support Intern',
+          subtitle: 'You survived your first chaotic shift! Check the Field Manual and try for an even higher rank.'
+        };
+      }
+    }
+
+    function finishGame() {
+      playVictoryFanfare();
+      launchConfetti();
+
+      const total = gameState.shuffledScenarios.length;
+      const accuracy = Math.round((gameState.correctCount / total) * 100);
+      const rank = getRankDetails(gameState.correctCount, total);
+
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+
+      document.getElementById('resultPlayerName').textContent = gameState.learnerName;
+      document.getElementById('resultRankSubtitle').textContent = rank.subtitle;
+      document.getElementById('finalScoreStat').textContent = gameState.score;
+      document.getElementById('finalAccuracyStat').textContent = `${accuracy}%`;
+      document.getElementById('finalRankStat').textContent = rank.title;
+      document.getElementById('certEditNameInput').value = gameState.learnerName;
+
+      updateShareTextPreview(rank.title);
+      drawCertificateCanvas();
+    }
+
+    function updateCertificateName(newName) {
+      const cleaned = newName.trim() || 'Network Learner';
+      gameState.learnerName = cleaned;
+      document.getElementById('resultPlayerName').textContent = cleaned;
+      const rank = getRankDetails(gameState.correctCount, gameState.shuffledScenarios.length);
+      updateShareTextPreview(rank.title);
+      drawCertificateCanvas();
+    }
+
+    function updateShareTextPreview(rankTitle) {
+      const shareStr = `🏆 I just completed "Packet Panic: Network Device Rescue" with ${gameState.score} pts (${rankTitle}) under Lecturer Mr. Tin Htoo Zaw! #Networking #ITSupport #PacketPanic`;
+      document.getElementById('shareTextPreview').textContent = shareStr;
+    }
+
+    // Draw High-Resolution Certificate onto HTML5 Canvas
+    function drawCertificateCanvas() {
+      const canvas = document.getElementById('certificateCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;  // 1200
+      const H = canvas.height; // 850
+
+      // 1. Rich Dark Navy & Slate Royal Background
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#070b14');
+      bgGrad.addColorStop(0.5, '#0f172a');
+      bgGrad.addColorStop(1, '#090e1a');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle geometric circuit pattern lines in background
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < W; i += 60) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, H);
+        ctx.stroke();
+      }
+      for (let j = 0; j < H; j += 60) {
+        ctx.beginPath();
+        ctx.moveTo(0, j);
+        ctx.lineTo(W, j);
+        ctx.stroke();
+      }
+
+      // 2. Outer & Inner Ornamental Gold/Cyan Borders
+      const goldGrad = ctx.createLinearGradient(0, 0, W, H);
+      goldGrad.addColorStop(0, '#f59e0b');
+      goldGrad.addColorStop(0.5, '#fde68a');
+      goldGrad.addColorStop(1, '#d97706');
+
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(28, 28, W - 56, H - 56);
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(44, 44, W - 88, H - 88);
+
+      // Corner Accent Diamonds
+      const corners = [
+        [44, 44], [W - 44, 44], [44, H - 44], [W - 44, H - 44]
+      ];
+      ctx.fillStyle = '#f59e0b';
+      corners.forEach(([cx, cy]) => {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 10);
+        ctx.lineTo(cx + 10, cy);
+        ctx.lineTo(cx, cy + 10);
+        ctx.lineTo(cx - 10, cy);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // 3. Top Header Emblem & Academy Title
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 18px "JetBrains Mono", monospace';
+      ctx.fillText('PACKET PANIC • NETWORK ENGINEERING SIMULATION', W / 2, 110);
+
+      // Main Certificate Title
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 54px "Playfair Display", Georgia, serif';
+      ctx.fillText('Certificate of Network Mastery', W / 2, 178);
+
+      // Decorative Divider Line
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 220, 204);
+      ctx.lineTo(W / 2 + 220, 204);
+      ctx.stroke();
+
+      // 4. Presentation Subtitle
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'italic 22px "Inter", sans-serif';
+      ctx.fillText('This official credential is proudly awarded to', W / 2, 260);
+
+      // 5. Custom Learner Name (Hero Typography)
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 58px "Space Grotesk", sans-serif';
+      ctx.fillText(gameState.learnerName, W / 2, 338);
+
+      // Underline beneath Learner Name
+      const nameWidth = Math.min(Math.max(ctx.measureText(gameState.learnerName).width + 80, 340), 780);
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - nameWidth / 2, 358);
+      ctx.lineTo(W / 2 + nameWidth / 2, 358);
+      ctx.stroke();
+
+      // 6. Achievement Description
+      const total = gameState.shuffledScenarios.length;
+      const accuracy = Math.round((gameState.correctCount / total) * 100);
+      const rank = getRankDetails(gameState.correctCount, total);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '21px "Inter", sans-serif';
+      ctx.fillText('For successfully diagnosing real-world network infrastructure crises and mastering', W / 2, 412);
+      ctx.fillText('Repeater, Hub, Switch, Router, Firewall, and Wireless Access Point deployment.', W / 2, 444);
+
+      // 7. Score & Rank Pill Box
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+      ctx.lineWidth = 2;
+      roundRect(ctx, W / 2 - 340, 480, 680, 64, 16, true, true);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 20px "JetBrains Mono", monospace';
+      ctx.fillText(`RANK: ${rank.title.toUpperCase()}  •  SCORE: ${gameState.score} PTS (${accuracy}%)`, W / 2, 520);
+
+      // 8. Bottom Signatures & Official Seal
+      const footerY = 695;
+
+      // Left Column: Date & Verification ID
+      const today = new Date().toLocaleDateString('en-US', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 20px "Inter", sans-serif';
+      ctx.fillText(today, 270, footerY - 12);
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(140, footerY);
+      ctx.lineTo(400, footerY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '15px "JetBrains Mono", monospace';
+      ctx.fillText('DATE OF COMPLETION', 270, footerY + 26);
+
+      // Center Seal Emblem
+      drawGoldSeal(ctx, W / 2, footerY - 15);
+
+      // Right Column: Lecturer Mr. Tin Htoo Zaw Signature
+      ctx.textAlign = 'center';
+      // Stylized Cursive Signature
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'italic bold 32px "Playfair Display", Georgia, serif';
+      ctx.fillText('Tin Htoo Zaw', W - 270, footerY - 16);
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(W - 410, footerY);
+      ctx.lineTo(W - 130, footerY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 17px "Inter", sans-serif';
+      ctx.fillText('Lecturer: Mr. Tin Htoo Zaw', W - 270, footerY + 26);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '13px "JetBrains Mono", monospace';
+      ctx.fillText('COURSE INSTRUCTOR & NETWORK MENTOR', W - 270, footerY + 48);
+    }
+
+    function drawGoldSeal(ctx, cx, cy) {
+      ctx.save();
+      // Outer jagged/glowing circle
+      ctx.beginPath();
+      ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.15)';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#fde68a';
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.fillText('VERIFIED', cx, cy - 8);
+      ctx.font = 'bold 14px "Space Grotesk", sans-serif';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('OSI MASTER', cx, cy + 10);
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillText('★ ★ ★', cx, cy + 26);
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    // ==================== 8. DOWNLOAD & SHARE FUNCTIONS ====================
+    function downloadCertificate() {
+      const canvas = document.getElementById('certificateCanvas');
+      const link = document.createElement('a');
+      const safeName = gameState.learnerName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      link.download = `Packet_Panic_Certificate_${safeName}.png`;
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Certificate PNG downloaded!', '📥');
+    }
+
+    async function shareCertificate() {
+      const canvas = document.getElementById('certificateCanvas');
+      const rank = getRankDetails(gameState.correctCount, gameState.shuffledScenarios.length);
+      const shareText = `🏆 I just earned my Network Device Mastery Certificate in "Packet Panic" with ${gameState.score} pts (${rank.title}) under Lecturer Mr. Tin Htoo Zaw!`;
+
+      // Try Web Share API with Image File if supported
+      if (navigator.share) {
+        try {
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          const file = new File([blob], 'Packet_Panic_Certificate.png', { type: 'image/png' });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'Packet Panic: Network Mastery Certificate',
+              text: shareText,
+              files: [file]
+            });
+            showToast('Shared successfully!', '🚀');
+            return;
+          } else {
+            await navigator.share({
+              title: 'Packet Panic: Network Mastery Certificate',
+              text: shareText
+            });
+            showToast('Achievement shared!', '🚀');
+            return;
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') return; // User canceled share sheet
+        }
+      }
+
+      // Fallback: Copy share text to clipboard
+      copyShareText();
+    }
+
+    function copyShareText() {
+      const text = document.getElementById('shareTextPreview').textContent.trim();
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Achievement summary copied to clipboard! Ready to paste & share.', '📋');
+    }
+
+    // ==================== 9. CONFETTI CELEBRATION ANIMATION ====================
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#38bdf8', '#10b981', '#f59e0b', '#a855f7', '#f43f5e', '#fde68a'];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3 + 2.5,
+        vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 8
+      }));
+
+      let frames = 0;
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        frames++;
+        if (frames < 220) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animateConfetti();
+    }
   </script>
 </body>
 </html>
