@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090d16" />
   <title>Packet Panic: Network Device Rescue</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -23,27 +26,22 @@
           },
           animation: {
             'float': 'float 3s ease-in-out infinite',
-            'pulse-glow': 'pulseGlow 2s infinite',
             'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
-            'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+            'pop': 'pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
           },
           keyframes: {
             float: {
               '0%, 100%': { transform: 'translateY(0px)' },
-              '50%': { transform: 'translateY(-6px)' },
-            },
-            pulseGlow: {
-              '0%, 100%': { boxShadow: '0 0 15px rgba(56, 189, 248, 0.3)' },
-              '50%': { boxShadow: '0 0 28px rgba(56, 189, 248, 0.65)' },
+              '50%': { transform: 'translateY(-5px)' },
             },
             shake: {
               '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
               '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
-              '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
-              '40%, 60%': { transform: 'translate3d(6px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-5px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(5px, 0, 0)' },
             },
             pop: {
-              '0%': { transform: 'scale(0.9)', opacity: '0' },
+              '0%': { transform: 'scale(0.95)', opacity: '0' },
               '100%': { transform: 'scale(1)', opacity: '1' },
             }
           }
@@ -53,6 +51,19 @@
   </script>
 
   <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       background-color: #090d16;
       background-image: 
@@ -61,32 +72,82 @@
         radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.10) 0px, transparent 50%);
       color: #f1f5f9;
       min-height: 100vh;
-      overflow-x: hidden;
+      min-height: 100dvh;
+      padding-bottom: var(--sab);
+      padding-left: var(--sal);
+      padding-right: var(--sar);
+    }
+
+    /* Sticky header safe area for notched phones */
+    .safe-header {
+      padding-top: var(--sat);
     }
 
     /* Subtle cyber grid background */
     .bg-cyber-grid {
-      background-size: 36px 36px;
+      background-size: 32px 32px;
       background-image: 
         linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
     }
 
-    /* Packet traveling animation */
-    @keyframes travelPacket {
-      0% { left: 10%; opacity: 0; transform: scale(0.7); }
-      15% { opacity: 1; transform: scale(1); }
-      85% { opacity: 1; transform: scale(1); }
-      100% { left: 86%; opacity: 0; transform: scale(0.7); }
+    /* Responsive fluid typography */
+    .hero-title {
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      line-height: 1.15;
     }
 
-    .packet-dot {
-      animation: travelPacket 2.2s linear infinite;
+    .scenario-quote {
+      font-size: clamp(0.98rem, 3.6vw, 1.25rem);
+      line-height: 1.45;
+    }
+
+    /* Prevent iOS Safari auto-zoom on input focus (must be >= 16px) */
+    input[type="text"] {
+      font-size: 16px !important;
+    }
+
+    /* Touch Ergonomics */
+    button, .touch-target {
+      min-height: 48px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .device-card {
+      min-height: 76px;
+      transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    @media (hover: hover) {
+      .device-card:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px -8px rgba(56, 189, 248, 0.35);
+        border-color: rgba(56, 189, 248, 0.65);
+      }
+    }
+
+    .device-card:active:not(:disabled) {
+      transform: scale(0.97);
+      border-color: rgba(56, 189, 248, 0.8);
+    }
+
+    /* SVG Packet travel animation */
+    @keyframes svgPacketSlide {
+      0% { transform: translateX(0px); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(224px); opacity: 0; }
+    }
+
+    .svg-packet-anim {
+      animation: svgPacketSlide 2.2s linear infinite;
     }
 
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
-      width: 8px;
+      width: 6px;
     }
     ::-webkit-scrollbar-track {
       background: #0f172a;
@@ -95,22 +156,6 @@
       background: #334155;
       border-radius: 4px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
-
-    /* Device button styling */
-    .device-card {
-      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-    .device-card:hover:not(:disabled) {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px -8px rgba(56, 189, 248, 0.35);
-      border-color: rgba(56, 189, 248, 0.6);
-    }
-    .device-card:active:not(:disabled) {
-      transform: translateY(-1px);
-    }
   </style>
 </head>
 <body class="bg-cyber-grid font-sans antialiased selection:bg-sky-500 selection:text-white flex flex-col">
@@ -118,59 +163,58 @@
   <!-- Confetti Canvas Overlay -->
   <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-  <!-- Toast Notification Banner (Replaces alert) -->
-  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="bg-slate-800 border border-sky-500/50 text-slate-100 px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3">
-      <span id="toastIcon" class="text-xl">✨</span>
-      <span id="toastMessage" class="text-sm font-medium">Notification</span>
+  <!-- Toast Notification Banner (Positioned safely above bottom bar) -->
+  <div id="toastBanner" style="bottom: calc(1rem + var(--sab));" class="fixed inset-x-4 sm:inset-x-auto sm:right-5 z-50 transform translate-y-28 opacity-0 transition-all duration-300 pointer-events-none flex justify-center sm:justify-end">
+    <div class="bg-slate-800/95 backdrop-blur-md border border-sky-500/50 text-slate-100 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 max-w-sm w-full sm:w-auto">
+      <span id="toastIcon" class="text-lg shrink-0">✨</span>
+      <span id="toastMessage" class="text-xs sm:text-sm font-medium leading-snug">Notification</span>
     </div>
   </div>
 
-  <!-- Top Navigation Header -->
-  <header class="w-full border-b border-slate-800/80 bg-slate-900/75 backdrop-blur-md sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+  <!-- Top Navigation Header (Compact on Mobile) -->
+  <header class="safe-header w-full border-b border-slate-800/80 bg-slate-900/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
       <!-- Brand Logo -->
-      <div class="flex items-center gap-3 cursor-pointer" onclick="confirmResetToHome()">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/25">
-          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <button type="button" onclick="confirmResetToHome()" class="flex items-center gap-2.5 text-left min-h-[44px] focus:outline-none">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
           </svg>
         </div>
         <div>
-          <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-white leading-none">
+          <h1 class="font-display font-bold text-base sm:text-xl tracking-tight text-white leading-none">
             Packet <span class="text-sky-400">Panic</span>
           </h1>
-          <p class="text-[11px] font-mono text-slate-400 tracking-wider uppercase">Network Rescue Desk</p>
+          <p class="text-[10px] sm:text-[11px] font-mono text-slate-400 tracking-wider uppercase mt-0.5">Network Rescue</p>
         </div>
-      </div>
+      </button>
 
       <!-- Controls: Field Manual & Audio Toggle -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button id="openManualBtn" onclick="toggleManualModal(true)" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition shadow-sm">
+      <div class="flex items-center gap-2">
+        <button id="openManualBtn" type="button" onclick="toggleManualModal(true)" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-800 active:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition shadow-sm">
           <span>📘</span>
-          <span class="hidden sm:inline">Device Field Manual</span>
-          <span class="sm:hidden">Cheat Sheet</span>
+          <span>Cheat Sheet</span>
         </button>
 
-        <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound Effects" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
-          <span id="soundIcon">🔊</span>
+        <button id="soundToggleBtn" type="button" onclick="toggleSound()" aria-label="Toggle Sound Effects" class="w-11 sm:w-12 h-11 sm:h-12 rounded-xl bg-slate-800 active:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition">
+          <span id="soundIcon" class="text-base">🔊</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content Container -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-8 flex flex-col justify-center">
 
     <!-- ==================== 1. START SCREEN ==================== -->
     <section id="startScreen" class="max-w-3xl mx-auto w-full animate-pop">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-10 shadow-2xl relative overflow-hidden">
         <!-- Decorative Top Glow -->
         <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-sky-400 via-indigo-500 to-emerald-400"></div>
 
-        <div class="flex flex-col md:flex-row items-center gap-6 mb-8">
-          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-tr from-sky-500/20 to-purple-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 animate-float">
-            <svg class="w-14 h-14 text-sky-400" viewBox="0 0 64 64" fill="none">
+        <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mb-6 sm:mb-8">
+          <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-tr from-sky-500/20 to-purple-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 animate-float">
+            <svg class="w-12 h-12 sm:w-14 sm:h-14 text-sky-400" viewBox="0 0 64 64" fill="none">
               <rect x="8" y="14" width="48" height="14" rx="4" stroke="currentColor" stroke-width="3" fill="#0f172a"/>
               <circle cx="16" cy="21" r="2.5" fill="#10b981"/>
               <circle cx="24" cy="21" r="2.5" fill="#38bdf8"/>
@@ -182,77 +226,80 @@
             </svg>
           </div>
 
-          <div class="text-center md:text-left">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-mono mb-3">
+          <div class="text-center sm:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-[11px] sm:text-xs font-mono mb-2.5">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-              IT EMERGENCY HOTLINE • 12 TICKETS OPEN
+              IT HOTLINE • 12 TICKETS OPEN
             </div>
-            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight mb-2">
+            <h2 class="hero-title font-display font-bold text-white tracking-tight mb-2">
               Packet Panic: <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-emerald-400">Network Device Rescue</span>
             </h2>
-            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-              The office network is melting down, Karen's cable is 150 meters long, and hackers are knocking on Port 22! Diagnose 12 hilarious IT disasters and deploy the right hardware to earn your official certificate.
+            <p class="text-slate-300 text-xs sm:text-base leading-relaxed">
+              Karen’s cable is 150m long and hackers are hammering Port 22! Diagnose 12 hilarious IT disasters and deploy the right hardware to earn your official certificate.
             </p>
           </div>
         </div>
 
         <!-- Learner Registration Card -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 sm:p-6 mb-6">
+        <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 sm:p-6 mb-5 sm:mb-6">
           <label for="learnerNameInput" class="block text-sm font-semibold text-slate-200 mb-2">
-            🧑‍💻 Enter Your Full Name <span class="text-rose-400">*</span>
-            <span class="text-xs font-normal text-slate-400 block sm:inline sm:ml-2">(Printed on your official completion certificate)</span>
+            🧑‍💻 Your Full Name <span class="text-rose-400">*</span>
+            <span class="text-xs font-normal text-slate-400 block sm:inline sm:ml-1.5">(Printed on your certificate)</span>
           </label>
           <div class="flex flex-col sm:flex-row gap-3">
             <input 
               type="text" 
               id="learnerNameInput" 
               maxlength="40"
+              autocomplete="name"
+              enterkeyhint="go"
               placeholder="e.g., Alex Morgan" 
-              class="flex-1 bg-slate-900 border border-slate-700 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 rounded-xl px-4 py-3.5 text-white placeholder-slate-500 font-medium outline-none transition"
+              class="w-full flex-1 bg-slate-900 border border-slate-700 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 rounded-xl px-4 py-3 text-white placeholder-slate-500 font-medium outline-none transition min-h-[50px]"
             />
             <button 
               id="startGameBtn"
+              type="button"
               onclick="startGame()" 
-              class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-display font-bold text-base shadow-lg shadow-sky-500/25 transition transform hover:scale-[1.02] active:scale-[0.99] flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 active:from-sky-400 active:to-indigo-500 text-white font-display font-bold text-base shadow-lg shadow-sky-500/25 transition transform active:scale-[0.98] flex items-center justify-center gap-2 shrink-0 cursor-pointer"
             >
               <span>Start Shift</span>
               <span>🚀</span>
             </button>
           </div>
-          <p id="nameErrorMsg" class="text-rose-400 text-xs mt-2 hidden">⚠️ Please enter your name so we know who to put on the certificate!</p>
+          <p id="nameErrorMsg" class="text-rose-400 text-xs mt-2 hidden">⚠️ Please enter your name for your certificate!</p>
         </div>
 
         <!-- Quick Preview of the 6 Devices -->
-        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 text-center">
-          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2.5">
-            <div class="text-lg mb-0.5">📡</div>
-            <div class="text-xs font-semibold text-slate-200">Repeater</div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2">
+            <div class="text-base sm:text-lg mb-0.5">📡</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-200 truncate">Repeater</div>
             <div class="text-[10px] font-mono text-sky-400">Layer 1</div>
           </div>
-          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2.5">
-            <div class="text-lg mb-0.5">📢</div>
-            <div class="text-xs font-semibold text-slate-200">Hub</div>
+          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2">
+            <div class="text-base sm:text-lg mb-0.5">📢</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-200 truncate">Hub</div>
             <div class="text-[10px] font-mono text-sky-400">Layer 1</div>
           </div>
-          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2.5">
-            <div class="text-lg mb-0.5">🔀</div>
-            <div class="text-xs font-semibold text-slate-200">Switch</div>
+          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2">
+            <div class="text-base sm:text-lg mb-0.5">🔀</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-200 truncate">Switch</div>
             <div class="text-[10px] font-mono text-emerald-400">Layer 2</div>
           </div>
-          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2.5">
-            <div class="text-lg mb-0.5">🌐</div>
-            <div class="text-xs font-semibold text-slate-200">Router</div>
+          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2">
+            <div class="text-base sm:text-lg mb-0.5">🌐</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-200 truncate">Router</div>
             <div class="text-[10px] font-mono text-purple-400">Layer 3</div>
           </div>
-          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2.5">
-            <div class="text-lg mb-0.5">🛡️</div>
-            <div class="text-xs font-semibold text-slate-200">Firewall</div>
+          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2">
+            <div class="text-base sm:text-lg mb-0.5">🛡️</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-200 truncate">Firewall</div>
             <div class="text-[10px] font-mono text-rose-400">Layer 3–7</div>
           </div>
-          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2.5">
-            <div class="text-lg mb-0.5">📶</div>
-            <div class="text-xs font-semibold text-slate-200">Access Point</div>
-            <div class="text-[10px] font-mono text-amber-400">Layer 1–2</div>
+          <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-2">
+            <div class="text-base sm:text-lg mb-0.5">📶</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-200 truncate">Access Point</div>
+            <div class="text-[10px] font-mono text-cyan-400">Layer 1–2</div>
           </div>
         </div>
       </div>
@@ -261,151 +308,156 @@
     <!-- ==================== 2. GAMEPLAY SCREEN ==================== -->
     <section id="gameScreen" class="hidden w-full max-w-5xl mx-auto">
       
-      <!-- Top HUD Bar -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 mb-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center font-display font-bold text-sky-400">
-            <span id="questionNumberHud">1</span><span class="text-slate-500 text-xs">/12</span>
+      <!-- Compact Mobile-First HUD Bar -->
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl px-3.5 py-2.5 sm:p-4 mb-3.5 sm:mb-5 flex items-center justify-between gap-2 shadow-lg">
+        <!-- Ticket Progress Pill -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/30 font-display font-bold text-sky-400 text-xs sm:text-sm shrink-0">
+            <span id="questionNumberHud">1</span><span class="text-slate-400">/12</span>
           </div>
-          <div>
-            <div class="text-xs text-slate-400">Technician on Duty</div>
-            <div id="hudLearnerName" class="text-sm font-bold text-white truncate max-w-[150px] sm:max-w-[220px]">Engineer</div>
+          <div class="min-w-0">
+            <div class="text-[10px] text-slate-400 leading-none mb-0.5">Engineer</div>
+            <div id="hudLearnerName" class="text-xs sm:text-sm font-bold text-white truncate max-w-[100px] sm:max-w-[200px]">Learner</div>
           </div>
         </div>
 
-        <!-- Progress Bar -->
-        <div class="flex-1 min-w-[160px] max-w-xs hidden md:block">
+        <!-- Desktop Progress Bar -->
+        <div class="flex-1 max-w-xs hidden md:block mx-4">
           <div class="flex justify-between text-xs text-slate-400 mb-1">
             <span>Shift Progress</span>
             <span id="progressPercentText">0%</span>
           </div>
-          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
             <div id="progressBarFill" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
           </div>
         </div>
 
-        <!-- Score & Streak -->
-        <div class="flex items-center gap-3 sm:gap-5">
-          <div class="text-right">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-mono">Streak</div>
-            <div id="streakDisplay" class="text-sm sm:text-base font-bold text-amber-400">🔥 0x</div>
+        <!-- Streak & Score -->
+        <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
+          <div class="bg-slate-950/80 border border-slate-800 px-2.5 py-1 rounded-xl text-center">
+            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-mono">Streak</div>
+            <div id="streakDisplay" class="text-xs sm:text-sm font-bold text-amber-400 leading-tight">🔥 0x</div>
           </div>
-          <div class="h-8 w-px bg-slate-800"></div>
-          <div class="text-right">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-mono">Score</div>
-            <div id="scoreDisplay" class="text-lg sm:text-xl font-display font-bold text-emerald-400">0</div>
+          <div class="bg-slate-950/80 border border-slate-800 px-3 py-1 rounded-xl text-center">
+            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-mono">Score</div>
+            <div id="scoreDisplay" class="text-sm sm:text-lg font-display font-bold text-emerald-400 leading-tight">0</div>
           </div>
         </div>
       </div>
 
+      <!-- Thin Mobile Progress Line -->
+      <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-3.5 md:hidden">
+        <div id="mobileProgressBarFill" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+      </div>
+
       <!-- Ticket / Scenario Card -->
-      <div id="scenarioCard" class="bg-slate-900/95 border border-slate-800 rounded-3xl p-5 sm:p-8 mb-6 shadow-2xl relative overflow-hidden">
+      <div id="scenarioCard" class="bg-slate-900/95 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-7 mb-4 sm:mb-6 shadow-2xl relative overflow-hidden">
         <!-- Ticket Header -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-800">
-          <div class="flex items-center gap-2.5">
-            <span class="px-2.5 py-1 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-400 font-mono text-xs font-bold">
-              TICKET #<span id="ticketId">1042</span>
+        <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-800">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-400 font-mono text-[11px] font-bold shrink-0">
+              #<span id="ticketId">1042</span>
             </span>
-            <span id="ticketDepartment" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs font-medium">
-              🏢 Warehouse Floor
+            <span id="ticketDepartment" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] font-medium truncate">
+              🏭 Warehouse Floor
             </span>
           </div>
-          <span id="ticketUrgency" class="text-xs font-mono text-amber-400 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            PRIORITY: HIGH PANIC
+          <span class="text-[10px] sm:text-xs font-mono text-amber-400 flex items-center gap-1 shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            PANIC
           </span>
         </div>
 
-        <!-- Scenario Content & Live Packet Visualizer -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div class="lg:col-span-8">
-            <div class="flex items-start gap-4">
-              <div id="callerAvatar" class="w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-3xl shrink-0 shadow-inner">
+        <!-- Scenario Content & Responsive SVG Topology Visualizer -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-center">
+          <div class="lg:col-span-7">
+            <div class="flex items-start gap-3">
+              <div id="callerAvatar" class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl sm:text-3xl shrink-0 shadow-inner">
                 👩‍💼
               </div>
-              <div>
-                <div id="callerName" class="text-xs font-mono uppercase tracking-wider text-sky-400 mb-1">
+              <div class="min-w-0 flex-1">
+                <div id="callerName" class="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-sky-400 mb-1">
                   Karen from Logistics says:
                 </div>
-                <h3 id="scenarioText" class="text-lg sm:text-xl font-semibold text-white leading-snug mb-3">
+                <h3 id="scenarioText" class="scenario-quote font-semibold text-white mb-2.5">
                   "My Ethernet cable runs 150 meters across the warehouse and the signal is dying of exhaustion halfway there!"
                 </h3>
-                <div id="scenarioClue" class="inline-flex items-center gap-2 text-xs text-slate-400 bg-slate-950/70 border border-slate-800/80 px-3 py-1.5 rounded-lg">
-                  <span>💡</span>
-                  <span id="clueText">Hint: Needs signal regeneration beyond 100m copper limit.</span>
+                <div class="inline-flex items-start gap-1.5 text-[11px] sm:text-xs text-slate-300 bg-slate-950/80 border border-slate-800 px-2.5 py-1.5 rounded-xl">
+                  <span class="shrink-0">💡</span>
+                  <span id="clueText">Field Note: Needs signal regeneration beyond 100m copper limit.</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Animated Topology Mini-Diagram -->
-          <div class="lg:col-span-4 bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center relative h-32">
-            <div class="text-[10px] font-mono text-slate-500 uppercase tracking-widest mb-3">Live Network Path</div>
-            <div class="w-full flex items-center justify-between px-3 relative">
+          <!-- Scalable SVG Network Topology Visualizer (Scales cleanly from 320px to desktop) -->
+          <div class="lg:col-span-5 bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5 sm:p-3.5 flex flex-col items-center justify-center">
+            <div class="w-full flex items-center justify-between px-1 mb-1">
+              <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest">Live Packet Path</span>
+              <span id="topologyStatusTag" class="text-[9px] font-mono text-amber-400 uppercase">● Link Fault</span>
+            </div>
+            
+            <svg viewBox="0 0 320 86" class="w-full h-auto max-h-[82px] overflow-visible" role="img" aria-label="Network Topology Diagram">
+              <!-- Connection Lines -->
+              <line x1="56" y1="36" x2="136" y2="36" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+              <line x1="184" y1="36" x2="264" y2="36" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+
+              <!-- Animated Data Packet -->
+              <g class="svg-packet-anim">
+                <circle cx="48" cy="36" r="5" fill="#fbbf24" />
+                <circle cx="48" cy="36" r="9" fill="#fbbf24" fill-opacity="0.25" />
+              </g>
+
               <!-- Left Node -->
-              <div class="z-10 flex flex-col items-center">
-                <div id="leftNodeIcon" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-lg">💻</div>
-                <span id="leftNodeLabel" class="text-[10px] font-mono text-slate-400 mt-1">Source</span>
-              </div>
+              <rect x="16" y="14" width="44" height="44" rx="12" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+              <text id="svgLeftIcon" x="38" y="42" text-anchor="middle" font-size="20">🖥️</text>
+              <text id="svgLeftLabel" x="38" y="74" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">Source</text>
 
-              <!-- Cable Line -->
-              <div class="flex-1 h-1 bg-slate-800 mx-2 relative rounded-full overflow-hidden">
-                <div id="packetLineGlow" class="absolute inset-0 bg-gradient-to-r from-sky-500/40 via-amber-400/60 to-rose-500/40"></div>
-              </div>
-
-              <!-- Mystery Device Box -->
-              <div id="mysterySlot" class="z-10 w-12 h-12 rounded-xl border-2 border-dashed border-sky-400/70 bg-sky-500/10 flex items-center justify-center text-sky-400 font-display font-bold text-lg shadow-lg">
-                ?
-              </div>
-
-              <!-- Cable Line 2 -->
-              <div class="flex-1 h-1 bg-slate-800 mx-2 relative rounded-full"></div>
+              <!-- Center Mystery Device Slot -->
+              <rect id="svgSlotBox" x="136" y="12" width="48" height="48" rx="13" fill="rgba(14,165,233,0.12)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" />
+              <text id="svgSlotText" x="160" y="43" text-anchor="middle" fill="#38bdf8" font-size="20" font-weight="bold" font-family="Space Grotesk, sans-serif">?</text>
+              <text id="svgSlotLabel" x="160" y="74" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="JetBrains Mono, monospace">Deploy Here</text>
 
               <!-- Right Node -->
-              <div class="z-10 flex flex-col items-center">
-                <div id="rightNodeIcon" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-lg">🌐</div>
-                <span id="rightNodeLabel" class="text-[10px] font-mono text-slate-400 mt-1">Target</span>
-              </div>
-
-              <!-- Animated Moving Packet -->
-              <div id="animatedPacket" class="packet-dot absolute top-4 w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24] z-20"></div>
-            </div>
+              <rect x="260" y="14" width="44" height="44" rx="12" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+              <text id="svgRightIcon" x="282" y="42" text-anchor="middle" font-size="20">🌐</text>
+              <text id="svgRightLabel" x="282" y="74" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">Target</text>
+            </svg>
           </div>
         </div>
       </div>
 
       <!-- Prompt Label -->
-      <div class="flex items-center justify-between mb-3 px-1">
-        <span class="text-xs sm:text-sm font-semibold text-slate-300 uppercase tracking-wider font-mono">
-          👇 Select the best network device to deploy:
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <span class="text-[11px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider font-mono">
+          👇 Tap the right device to deploy:
         </span>
-        <span class="text-xs text-slate-400 hidden sm:inline">Click a device card below</span>
       </div>
 
-      <!-- 6 Interactive Device Selection Cards -->
-      <div id="deviceGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 mb-6">
+      <!-- 6 Interactive Device Selection Cards: 2 Columns x 3 Rows on Mobile for One-Thumb Ergonomics -->
+      <div id="deviceGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 mb-5">
         <!-- Populated dynamically by JS -->
       </div>
 
-      <!-- Immediate Feedback Drawer / Panel -->
-      <div id="feedbackPanel" class="hidden rounded-2xl p-5 sm:p-6 border shadow-2xl transition-all animate-pop">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div class="flex items-start gap-4">
-            <div id="feedbackIcon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0">
+      <!-- Immediate Feedback Drawer / Card -->
+      <div id="feedbackPanel" class="hidden rounded-2xl p-4 sm:p-6 border shadow-2xl transition-all animate-pop mb-4">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div id="feedbackIcon" class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0">
               ✅
             </div>
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <h4 id="feedbackTitle" class="font-display font-bold text-lg text-white">Spot On!</h4>
-                <span id="feedbackPointsBadge" class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300">+100 PTS</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <h4 id="feedbackTitle" class="font-display font-bold text-base sm:text-lg text-white">Spot On!</h4>
+                <span id="feedbackPointsBadge" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300">+100 PTS</span>
               </div>
-              <p id="feedbackExplanation" class="text-sm text-slate-200 leading-relaxed">
+              <p id="feedbackExplanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
                 Explanation goes here.
               </p>
             </div>
           </div>
 
-          <button id="nextQuestionBtn" onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-white text-slate-950 hover:bg-sky-100 font-display font-bold text-sm shadow-lg transition transform hover:scale-105 shrink-0 cursor-pointer">
+          <button id="nextQuestionBtn" type="button" onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white text-slate-950 active:bg-sky-200 font-display font-bold text-sm sm:text-base shadow-lg transition transform active:scale-[0.98] shrink-0 cursor-pointer">
             Next Ticket →
           </button>
         </div>
@@ -415,81 +467,83 @@
 
     <!-- ==================== 3. COMPLETION & CERTIFICATE SCREEN ==================== -->
     <section id="resultScreen" class="hidden max-w-4xl mx-auto w-full animate-pop">
-      <div class="bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl text-center relative overflow-hidden">
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-9 shadow-2xl text-center relative overflow-hidden">
         <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-500"></div>
 
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold mb-3">
-          🎉 ALL 12 NETWORK TICKETS RESOLVED!
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] sm:text-xs font-mono font-bold mb-2.5">
+          🎉 ALL 12 TICKETS RESOLVED!
         </div>
 
-        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-2">
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mb-1.5">
           Shift Complete, <span id="resultPlayerName" class="text-sky-400">Engineer</span>!
         </h2>
-        <p id="resultRankSubtitle" class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-6">
+        <p id="resultRankSubtitle" class="text-slate-300 text-xs sm:text-base max-w-xl mx-auto mb-5">
           You survived Packet Panic and proved your mastery of network hardware selection.
         </p>
 
         <!-- Stats Summary Pills -->
-        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-8">
-          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5">
-            <div class="text-xs font-mono text-slate-400 uppercase">Final Score</div>
-            <div id="finalScoreStat" class="font-display text-2xl sm:text-3xl font-bold text-emerald-400">1200</div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 max-w-lg mx-auto mb-5">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5">
+            <div class="text-[10px] sm:text-xs font-mono text-slate-400 uppercase">Score</div>
+            <div id="finalScoreStat" class="font-display text-xl sm:text-3xl font-bold text-emerald-400">1200</div>
           </div>
-          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5">
-            <div class="text-xs font-mono text-slate-400 uppercase">Accuracy</div>
-            <div id="finalAccuracyStat" class="font-display text-2xl sm:text-3xl font-bold text-sky-400">100%</div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5">
+            <div class="text-[10px] sm:text-xs font-mono text-slate-400 uppercase">Accuracy</div>
+            <div id="finalAccuracyStat" class="font-display text-xl sm:text-3xl font-bold text-sky-400">100%</div>
           </div>
-          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5">
-            <div class="text-xs font-mono text-slate-400 uppercase">Rank Earned</div>
-            <div id="finalRankStat" class="font-display text-sm sm:text-base font-bold text-amber-400 mt-1.5 leading-tight">Packet Wizard</div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 flex flex-col justify-center">
+            <div class="text-[10px] sm:text-xs font-mono text-slate-400 uppercase">Rank</div>
+            <div id="finalRankStat" class="font-display text-xs sm:text-sm font-bold text-amber-400 mt-0.5 leading-tight">Packet Wizard</div>
           </div>
         </div>
 
-        <!-- Edit Name Inline Option (In case of typo before downloading) -->
-        <div class="max-w-md mx-auto mb-5 flex items-center justify-center gap-2">
-          <span class="text-xs text-slate-400">Certificate Name:</span>
+        <!-- Edit Name Inline Option (16px font to avoid iOS zoom) -->
+        <div class="max-w-md mx-auto mb-4 flex flex-col sm:flex-row items-center justify-center gap-2">
+          <label for="certEditNameInput" class="text-xs text-slate-400 shrink-0">Edit Name on Certificate:</label>
           <input 
             type="text" 
             id="certEditNameInput" 
             maxlength="40"
-            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1 text-xs text-white focus:border-sky-400 outline-none"
+            class="w-full sm:w-auto bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-sky-400 outline-none text-center sm:text-left min-h-[44px]"
             oninput="updateCertificateName(this.value)"
           />
-          <span class="text-[11px] text-slate-500">(Live updates)</span>
         </div>
 
-        <!-- High-Res HTML5 Canvas Certificate Preview -->
-        <div class="max-w-3xl mx-auto mb-7 rounded-2xl overflow-hidden border-2 border-amber-500/40 shadow-[0_0_40px_rgba(245,158,11,0.15)] bg-slate-950">
-          <canvas id="certificateCanvas" width="1200" height="850" class="w-full h-auto block"></canvas>
+        <!-- High-DPI HTML5 Canvas Certificate Preview -->
+        <div class="max-w-3xl mx-auto mb-2 rounded-xl sm:rounded-2xl overflow-hidden border-2 border-amber-500/40 shadow-[0_0_35px_rgba(245,158,11,0.15)] bg-slate-950">
+          <canvas id="certificateCanvas" width="1600" height="1130" class="w-full h-auto block"></canvas>
         </div>
+        <p class="text-[11px] text-slate-400 mb-5 sm:hidden">
+          💡 Tip: Tap <strong>Share Certificate Image</strong> to send via WhatsApp/LINE or save directly to Photos!
+        </p>
 
-        <!-- Action Buttons: Download, Share, Play Again -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
-          <button onclick="downloadCertificate()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-display font-bold text-base shadow-lg shadow-emerald-500/25 transition transform hover:scale-[1.02] flex items-center justify-center gap-2 cursor-pointer">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <span>Download Certificate (PNG)</span>
-          </button>
-
-          <button onclick="shareCertificate()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-display font-bold text-base shadow-lg shadow-sky-500/25 transition transform hover:scale-[1.02] flex items-center justify-center gap-2 cursor-pointer">
+        <!-- Mobile-Friendly Action Buttons: Share Image, Download PNG, Play Again -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+          <button type="button" onclick="shareCertificate()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 active:from-sky-400 active:to-indigo-500 text-white font-display font-bold text-base shadow-lg shadow-sky-500/25 transition transform active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
             </svg>
-            <span>Share Achievement</span>
+            <span>Share Certificate Image</span>
           </button>
 
-          <button onclick="restartGame()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-display font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <button type="button" onclick="downloadCertificate()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 active:from-emerald-400 active:to-teal-500 text-white font-display font-bold text-base shadow-lg shadow-emerald-500/25 transition transform active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download PNG</span>
+          </button>
+
+          <button type="button" onclick="restartGame()" class="px-5 py-3.5 rounded-xl bg-slate-800 active:bg-slate-700 border border-slate-700 text-slate-200 font-display font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
             <span>🔄 Play Again</span>
           </button>
         </div>
 
         <!-- Quick Copyable Share Text Box -->
-        <div class="mt-6 max-w-xl mx-auto bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3 text-left">
-          <p id="shareTextPreview" class="text-xs text-slate-400 truncate font-mono">
+        <div class="mt-5 max-w-xl mx-auto bg-slate-950/85 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2.5 text-left">
+          <p id="shareTextPreview" class="text-[11px] sm:text-xs text-slate-400 truncate font-mono">
             I just earned my Network Device Mastery Certificate in Packet Panic under Lecturer Mr. Tin Htoo Zaw!
           </p>
-          <button onclick="copyShareText()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs font-semibold shrink-0 transition cursor-pointer">
+          <button type="button" onclick="copyShareText()" class="px-3 py-2 rounded-lg bg-slate-800 active:bg-slate-700 text-sky-400 text-xs font-semibold shrink-0 transition cursor-pointer min-h-[40px]">
             Copy Text
           </button>
         </div>
@@ -498,98 +552,105 @@
 
   </main>
 
-  <!-- ==================== FIELD MANUAL MODAL (CHEAT SHEET) ==================== -->
-  <div id="manualModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl animate-pop">
-      <div class="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <span class="text-2xl">📘</span>
+  <!-- ==================== FIELD MANUAL MODAL (MOBILE BOTTOM SHEET / DESKTOP MODAL) ==================== -->
+  <div id="manualModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-950/85 backdrop-blur-sm">
+    <div style="padding-bottom: var(--sab);" class="bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-3xl w-full max-h-[88dvh] flex flex-col shadow-2xl animate-pop">
+      <!-- Drag handle indicator for mobile feel -->
+      <div class="w-10 h-1.5 bg-slate-700 rounded-full mx-auto mt-2.5 sm:hidden"></div>
+
+      <div class="px-4 py-3.5 sm:p-6 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl sm:text-2xl">📘</span>
           <div>
-            <h3 class="font-display font-bold text-xl text-white">IT Rescue Field Manual</h3>
-            <p class="text-xs text-slate-400">Quick reference guide to the 6 core network devices</p>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-white leading-tight">IT Rescue Field Manual</h3>
+            <p class="text-[11px] sm:text-xs text-slate-400">Quick cheat sheet for the 6 network devices</p>
           </div>
         </div>
-        <button onclick="toggleManualModal(false)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold transition cursor-pointer">
+        <button type="button" onclick="toggleManualModal(false)" aria-label="Close Manual" class="w-11 h-11 rounded-xl bg-slate-800 active:bg-slate-700 text-slate-200 flex items-center justify-center font-bold transition cursor-pointer shrink-0">
           ✕
         </button>
       </div>
 
-      <div class="p-5 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-4" id="manualContentGrid">
+      <div class="p-4 sm:p-6 overflow-y-auto overscroll-contain grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4" id="manualContentGrid">
         <!-- Populated dynamically from DEVICES array -->
       </div>
 
-      <div class="p-4 border-t border-slate-800 bg-slate-950/50 rounded-b-3xl text-right">
-        <button onclick="toggleManualModal(false)" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition cursor-pointer">
-          Got It, Back to Work!
+      <div class="p-3.5 sm:p-4 border-t border-slate-800 bg-slate-950/70 sm:rounded-b-3xl">
+        <button type="button" onclick="toggleManualModal(false)" class="w-full sm:w-auto sm:float-right px-6 py-3 rounded-xl bg-sky-500 active:bg-sky-400 text-slate-950 font-display font-bold text-sm transition cursor-pointer">
+          Got It, Back to Shift!
         </button>
       </div>
     </div>
   </div>
 
   <!-- Footer -->
-  <footer class="w-full border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
-    Packet Panic: Network Device Rescue • Course Instructor: <span class="text-slate-300 font-medium">Mr. Tin Htoo Zaw</span>
+  <footer class="w-full border-t border-slate-800/60 py-3.5 px-4 text-center text-[11px] sm:text-xs text-slate-500">
+    Packet Panic: Network Device Rescue • Lecturer: <span class="text-slate-300 font-medium">Mr. Tin Htoo Zaw</span>
   </footer>
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // ==================== 1. SOUND EFFECTS (WEB AUDIO API) ====================
+    // ==================== 1. SOUND EFFECTS (MOBILE-SAFE WEB AUDIO API) ====================
     let soundEnabled = true;
     let audioCtx = null;
 
     function initAudio() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
+        if (AudioContext) audioCtx = new AudioContext();
       }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
       }
     }
+
+    // Unlock audio smoothly on first mobile touch
+    document.addEventListener('touchstart', initAudio, { once: true, passive: true });
+    document.addEventListener('click', initAudio, { once: true, passive: true });
 
     function toggleSound() {
+      initAudio();
       soundEnabled = !soundEnabled;
       document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-      showToast(soundEnabled ? 'Sound effects enabled' : 'Sound effects muted', soundEnabled ? '🔊' : '🔇');
+      showToast(soundEnabled ? 'Sound effects ON' : 'Sound effects MUTED', soundEnabled ? '🔊' : '🔇');
     }
 
-    function playTone(freq, type = 'sine', duration = 0.15, delay = 0) {
+    function playTone(freq, type = 'sine', duration = 0.14, delay = 0) {
       if (!soundEnabled) return;
       try {
         initAudio();
+        if (!audioCtx) return;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
         
-        gain.gain.setValueAtTime(0.14, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.13, audioCtx.currentTime + delay);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
 
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(audioCtx.currentTime + delay);
         osc.stop(audioCtx.currentTime + delay + duration);
-      } catch (e) {
-        // Ignore audio errors if blocked by browser policy
-      }
+      } catch (e) {}
     }
 
     function playSuccessSound() {
-      playTone(523.25, 'triangle', 0.12, 0);     // C5
-      playTone(659.25, 'triangle', 0.12, 0.09);  // E5
-      playTone(783.99, 'triangle', 0.22, 0.18);  // G5
+      playTone(523.25, 'triangle', 0.11, 0);     // C5
+      playTone(659.25, 'triangle', 0.11, 0.08);  // E5
+      playTone(783.99, 'triangle', 0.20, 0.16);  // G5
     }
 
     function playErrorSound() {
-      playTone(220, 'sawtooth', 0.18, 0);
-      playTone(175, 'sawtooth', 0.28, 0.14);
+      playTone(220, 'sawtooth', 0.16, 0);
+      playTone(175, 'sawtooth', 0.24, 0.13);
     }
 
     function playVictoryFanfare() {
-      playTone(523.25, 'triangle', 0.14, 0);
-      playTone(659.25, 'triangle', 0.14, 0.12);
-      playTone(783.99, 'triangle', 0.14, 0.24);
-      playTone(1046.50, 'triangle', 0.45, 0.36);
+      playTone(523.25, 'triangle', 0.13, 0);
+      playTone(659.25, 'triangle', 0.13, 0.11);
+      playTone(783.99, 'triangle', 0.13, 0.22);
+      playTone(1046.50, 'triangle', 0.42, 0.34);
     }
 
     // ==================== 2. CORE NETWORK DEVICES DATA ====================
@@ -597,72 +658,72 @@
       {
         id: 'repeater',
         name: 'Repeater',
-        layer: 'Layer 1 • Physical',
-        tagline: 'The Signal Caffeine Shot',
-        color: 'sky',
+        layer: 'Layer 1',
+        fullLayer: 'Layer 1 • Physical',
+        tagline: 'Boosts weak signals',
         badgeClass: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
-        description: 'Receives weak, degraded electrical or optical signals and regenerates them back to full strength so cables can span longer distances (e.g., beyond 100m Ethernet limits). Does NOT read MAC or IP addresses.',
-        svg: `<svg class="w-7 h-7 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        description: 'Receives weak, degraded electrical or optical signals and regenerates them back to full strength so cables can span longer distances (beyond 100m Ethernet limits). Does NOT read MAC or IP addresses.',
+        svg: `<svg class="w-6 h-6 sm:w-7 sm:h-7 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
               </svg>`
       },
       {
         id: 'hub',
         name: 'Hub',
-        layer: 'Layer 1 • Physical',
-        tagline: 'The Loud Office Gossip',
-        color: 'amber',
+        layer: 'Layer 1',
+        fullLayer: 'Layer 1 • Physical',
+        tagline: 'Broadcasts to ALL ports',
         badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-        description: 'A multi-port repeater that blindly broadcasts incoming electrical bits out of EVERY port to all connected devices. Cheap and simple, but causes massive collisions and zero privacy.',
-        svg: `<svg class="w-7 h-7 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        description: 'A multi-port repeater that blindly broadcasts incoming electrical bits out of EVERY port to all connected devices. Simple, but creates one big collision domain with zero privacy.',
+        svg: `<svg class="w-6 h-6 sm:w-7 sm:h-7 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="3"/><path d="M12 3v6m0 6v6M3 12h6m6 0h6m-2.6-6.4l-4.2 4.2m-4.4 4.4l-4.2 4.2m0-12.8l4.2 4.2m4.4 4.4l4.2 4.2"/>
               </svg>`
       },
       {
         id: 'switch',
         name: 'Switch',
-        layer: 'Layer 2 • Data Link',
-        tagline: 'Smart MAC Address Sniper',
-        color: 'emerald',
+        layer: 'Layer 2',
+        fullLayer: 'Layer 2 • Data Link',
+        tagline: 'Smart MAC forwarding',
         badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-        description: 'Learns device MAC addresses in a CAM table and forwards frames ONLY to the exact destination port. Eliminates unnecessary collisions inside a Local Area Network (LAN).',
-        svg: `<svg class="w-7 h-7 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        description: 'Learns device MAC addresses in a CAM table and forwards frames ONLY to the exact destination port. Eliminates collisions inside a Local Area Network (LAN).',
+        svg: `<svg class="w-6 h-6 sm:w-7 sm:h-7 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
               </svg>`
       },
       {
         id: 'router',
         name: 'Router',
-        layer: 'Layer 3 • Network',
-        tagline: 'Inter-Network GPS Navigator',
-        color: 'purple',
+        layer: 'Layer 3',
+        fullLayer: 'Layer 3 • Network',
+        tagline: 'Routes IP subnets/WAN',
         badgeClass: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
-        description: 'Connects different networks together (such as your office LAN to the Internet or branch subnets) by inspecting IP addresses and choosing the best routing path.',
-        svg: `<svg class="w-7 h-7 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        description: 'Connects different IP networks together (such as your office LAN to the Internet or branch subnets) by inspecting IP addresses and choosing the best path.',
+        svg: `<svg class="w-6 h-6 sm:w-7 sm:h-7 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/>
               </svg>`
       },
       {
         id: 'firewall',
         name: 'Firewall',
-        layer: 'Layer 3–7 • Security',
-        tagline: 'The Ruthless Club Bouncer',
-        color: 'rose',
+        layer: 'Layer 3–7',
+        fullLayer: 'Layer 3–7 • Security',
+        tagline: 'Blocks hackers & ports',
         badgeClass: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-        description: 'Inspects incoming and outgoing traffic against strict security rules (IPs, ports, protocols) to block hackers, malware, and unauthorized intrusions.',
-        svg: `<svg class="w-7 h-7 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        description: 'Inspects incoming and outgoing traffic against strict security rules (IPs, ports, protocols) to block hackers, malware, and unauthorized access.',
+        svg: `<svg class="w-6 h-6 sm:w-7 sm:h-7 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>`
       },
       {
         id: 'access-point',
         name: 'Access Point',
-        layer: 'Layer 1–2 • Wireless',
-        tagline: 'The Wi-Fi Air Bridge',
-        color: 'cyan',
+        layer: 'Layer 1–2',
+        fullLayer: 'Layer 1–2 • Wireless',
+        tagline: 'Bridges Wi-Fi to LAN',
         badgeClass: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
-        description: 'Transmits and receives Wi-Fi radio waves, bridging wireless laptops, phones, and tablets seamlessly into the existing wired Ethernet switch network.',
-        svg: `<svg class="w-7 h-7 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        description: 'Transmits and receives Wi-Fi radio waves, bridging wireless laptops, phones, and tablets seamlessly into the existing wired Ethernet network.',
+        svg: `<svg class="w-6 h-6 sm:w-7 sm:h-7 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
               </svg>`
       }
@@ -675,17 +736,17 @@
         dept: '🏭 Warehouse Floor',
         avatar: '👩‍💼',
         caller: 'Karen from Logistics',
-        text: '"My Ethernet cable runs 150 meters across the warehouse and the signal is dying of exhaustion halfway there! My inventory scanner keeps disconnecting."',
-        clue: 'Standard Cat6 copper cable maxes out at 100 meters before signal attenuation.',
+        text: '"My Ethernet cable runs 150 meters across the warehouse and the signal is dying of exhaustion halfway there!"',
+        clue: 'Standard Cat6 copper cable maxes out at 100 meters before signal loss.',
         leftIcon: '🖥️', leftLabel: 'Office PC',
         rightIcon: '📟', rightLabel: '150m Away',
         answer: 'repeater',
-        successMsg: 'Boom! The Repeater gave that exhausted electrical signal a double espresso and regenerated it cleanly past the 100-meter mark.',
+        successMsg: 'Boom! The Repeater gave that exhausted electrical signal a double espresso and regenerated it cleanly past 100 meters.',
         failHints: {
-          'hub': 'A Hub splits signals across multiple ports, which isn’t what Karen needs for a single 150m point-to-point cable boost!',
-          'switch': 'A Switch is great for multi-PC traffic, though Karen just needs a simple Layer 1 signal booster mid-span.',
-          'router': 'Whoa there! Buying a Layer 3 Router just to extend one cable in the same room is like buying a rocket ship to cross the street.',
-          'firewall': 'A Firewall inspects threats—it won’t rescue a faint electrical signal dying from cable length!',
+          'hub': 'A Hub splits signals across multiple ports—not ideal for a single 150m point-to-point cable boost!',
+          'switch': 'Karen just needs a simple Layer 1 signal booster mid-span on one long cable.',
+          'router': 'Buying a Layer 3 Router just to extend one cable in the same room is like buying a rocket ship to cross the street.',
+          'firewall': 'A Firewall inspects threats—it won’t rescue a faint signal dying from cable distance!',
           'access-point': 'Karen’s scanner is wired via Ethernet, not asking for Wi-Fi!'
         }
       },
@@ -694,37 +755,37 @@
         dept: '💰 Accounting Dept',
         avatar: '👨‍💻',
         caller: 'Bob the Accountant',
-        text: '"Our old network box floods EVERY computer with everyone else’s payroll packets! We need smart MAC-address forwarding so data only goes to the exact desk it’s meant for."',
-        clue: 'Needs Layer 2 intelligence using a MAC address table to isolate unicast frames.',
+        text: '"Our old network box floods EVERY computer with everyone else’s payroll packets! We need smart MAC-address forwarding."',
+        clue: 'Needs Layer 2 intelligence using a MAC address table for unicast frames.',
         leftIcon: '💻', leftLabel: 'Payroll PC',
         rightIcon: '🖨️', rightLabel: 'Target Desk',
         answer: 'switch',
-        successMsg: 'Nailed it! The Switch learned every PC’s MAC address and stopped Bob’s salary spreadsheet from being broadcast to the intern’s computer.',
+        successMsg: 'Nailed it! The Switch learned every PC’s MAC address and stopped Bob’s salary spreadsheet from broadcasting to the intern.',
         failHints: {
           'hub': 'Trap! A Hub is the EXACT dumb device causing the broadcast flood in the first place!',
           'repeater': 'A Repeater only boosts signals between two segments—it doesn’t read MAC addresses.',
           'router': 'Routers connect separate IP networks; inside a single LAN, a Layer 2 Switch is the star.',
-          'firewall': 'A Firewall blocks external threats, whereas Accounting needs internal Layer 2 frame switching.',
+          'firewall': 'A Firewall blocks external threats, whereas Accounting needs internal Layer 2 switching.',
           'access-point': 'Accounting’s desktops are wired in—they need smart Ethernet switching, not Wi-Fi.'
         }
       },
       {
         id: '1044',
-        dept: '🚨 Security Operations',
+        dept: '🚨 Security Ops',
         avatar: '🕵️',
         caller: 'SecOps Alert Bot',
-        text: '"ALARM! Suspicious traffic from \'TotallyNotAHacker.net\' is hammering Port 22 and Port 3389! We need a strict digital bouncer to inspect packets and block unauthorized access."',
-        clue: 'Needs stateful packet inspection and access control rules (ACLs) at the network perimeter.',
-        leftIcon: '😈', leftLabel: 'Untrusted Web',
-        rightIcon: '🗄️', rightLabel: 'Company Server',
+        text: '"ALARM! Traffic from \'TotallyNotAHacker.net\' is hammering Port 22 and Port 3389! Deploy a strict digital bouncer!"',
+        clue: 'Needs stateful packet inspection and security rules at the network edge.',
+        leftIcon: '😈', leftLabel: 'Hacker',
+        rightIcon: '🗄️', rightLabel: 'DB Server',
         answer: 'firewall',
-        successMsg: 'Access Denied! The Firewall slammed the door on Port 22 and told TotallyNotAHacker.net their name wasn’t on the VIP list.',
+        successMsg: 'Access Denied! The Firewall slammed the door on Port 22 and told TotallyNotAHacker.net they aren’t on the VIP list.',
         failHints: {
-          'hub': 'Yikes! Putting a Hub there would politely copy the hacker’s attack to EVERY computer in the building!',
+          'hub': 'Yikes! Putting a Hub there would politely copy the hacker’s attack to EVERY computer!',
           'repeater': 'A Repeater would actually amplify the hacker’s signal! Definitely not!',
-          'switch': 'A standard Layer 2 Switch forwards frames by MAC address—it won’t inspect malicious ports or payloads.',
-          'router': 'While routers forward IP packets, you specifically need a dedicated Firewall to inspect and block attacks.',
-          'access-point': 'An Access Point broadcasts Wi-Fi—it won’t filter malicious inbound TCP ports.'
+          'switch': 'A standard Layer 2 Switch forwards frames by MAC address—it won’t block malicious TCP ports.',
+          'router': 'While routers forward IP packets, you specifically need a Firewall to inspect and block attacks.',
+          'access-point': 'An Access Point broadcasts Wi-Fi—it won’t filter malicious inbound ports.'
         }
       },
       {
@@ -732,69 +793,69 @@
         dept: '👔 Executive Suite',
         avatar: '🧔',
         caller: 'The CEO',
-        text: '"I refuse to trip over blue Ethernet cables in the glass conference room! Give my iPad and laptop high-speed Wi-Fi bridged directly into our wired office LAN."',
+        text: '"I refuse to trip over blue Ethernet cables in the boardroom! Give my iPad and laptop Wi-Fi bridged into our wired LAN."',
         clue: 'Needs to convert wired Ethernet frames into 802.11 wireless radio signals.',
         leftIcon: '📱', leftLabel: 'CEO iPad',
         rightIcon: '🔌', rightLabel: 'Wired LAN',
         answer: 'access-point',
-        successMsg: 'Crisis averted! The Wireless Access Point beamed crisp Wi-Fi across the boardroom, saving both the CEO’s ankles and your job.',
+        successMsg: 'Crisis averted! The Access Point beamed crisp Wi-Fi across the boardroom, saving both the CEO’s ankles and your job.',
         failHints: {
           'repeater': 'A basic wired Repeater doesn’t speak 802.11 Wi-Fi radio!',
           'hub': 'Where would the CEO plug an Ethernet cable into an iPad?! He wants wireless!',
           'switch': 'A Switch has plenty of RJ45 ports, zero antennas. Still requires cables!',
-          'router': 'The office already has a main Router—to add Wi-Fi coverage to the wired LAN, deploy an Access Point.',
-          'firewall': 'A Firewall protects the network, it doesn’t broadcast wireless SSIDs.'
+          'router': 'The office already has a Router—to add Wi-Fi coverage to a wired LAN, deploy an Access Point.',
+          'firewall': 'A Firewall protects the network; it doesn’t broadcast wireless SSIDs.'
         }
       },
       {
         id: '1046',
-        dept: '🌍 Branch Connectivity',
+        dept: '🌍 Branch Links',
         avatar: '👩‍🔧',
-        caller: 'Network Architect Maya',
-        text: '"Our local office LAN (192.168.1.0/24) needs to send packets out to the public Internet and our Tokyo branch (10.50.0.0/16) using IP addresses."',
+        caller: 'Architect Maya',
+        text: '"Our local office LAN (192.168.1.0/24) needs to send packets out to the Internet and our Tokyo branch (10.50.0.0/16)."',
         clue: 'Needs Layer 3 IP routing between distinct subnets / WANs.',
         leftIcon: '🏢', leftLabel: '192.168.1.x',
-        rightIcon: '🌏', rightLabel: 'Internet / WAN',
+        rightIcon: '🌏', rightLabel: 'WAN / Tokyo',
         answer: 'router',
-        successMsg: 'Brilliant! The Router checked its IP routing table and guided packets from the local LAN out to Tokyo and the wider Internet.',
+        successMsg: 'Brilliant! The Router checked its IP routing table and guided packets from the local LAN out to Tokyo and the Internet.',
         failHints: {
-          'switch': 'A basic Layer 2 Switch only understands local MAC addresses—it gets totally lost once packets leave the local subnet!',
+          'switch': 'A basic Layer 2 Switch only understands local MAC addresses—it gets lost outside the local subnet!',
           'hub': 'A Hub can’t route IP addresses across different networks or talk to an ISP.',
           'repeater': 'A Repeater has zero idea what an IP address or subnet mask is.',
-          'firewall': 'Security is great, but you fundamentally need a Layer 3 Router to route packets between different IP networks.',
-          'access-point': 'An Access Point bridges Wi-Fi to wired LAN; it doesn’t route traffic across WAN subnets.'
+          'firewall': 'You fundamentally need a Layer 3 Router to route packets between different IP networks.',
+          'access-point': 'An Access Point bridges Wi-Fi to wired LAN; it doesn’t route across WAN subnets.'
         }
       },
       {
         id: '1047',
-        dept: '🧪 Legacy Hardware Lab',
+        dept: '🧪 Hardware Lab',
         avatar: '🤓',
-        caller: 'Chaotic Intern Kevin',
-        text: '"For a packet-sniffing classroom demo, I need a cheap, dumb Layer 1 box that repeats every incoming packet out of ALL ports simultaneously like loud office gossip!"',
+        caller: 'Intern Kevin',
+        text: '"For a packet-sniffing classroom demo, I need a dumb Layer 1 box that repeats every packet out of ALL ports like office gossip!"',
         clue: 'Creates a single shared collision domain and broadcasts every frame to every port.',
         leftIcon: '📡', leftLabel: 'Sniffer PC',
         rightIcon: '📢', rightLabel: 'All Lab PCs',
         answer: 'hub',
-        successMsg: 'Spot on! Kevin got his legacy Hub. Every single packet is now shouted out of every port—terrible for security, hilarious for Wireshark demos!',
+        successMsg: 'Spot on! Kevin got his legacy Hub. Every packet is shouted out of every port—terrible for security, great for Wireshark demos!',
         failHints: {
-          'switch': 'A Switch is TOO smart! It only sends packets to the destination MAC, so Kevin’s sniffer PC wouldn’t see other ports’ traffic.',
-          'repeater': 'A traditional Repeater only has 2 ports (in/out), whereas Kevin needs a multi-port shared bus.',
-          'router': 'A Router separates networks and drops broadcasts—the total opposite of Kevin’s chaos box.',
+          'switch': 'A Switch is TOO smart! It only sends packets to the destination MAC, hiding traffic from Kevin’s sniffer.',
+          'repeater': 'A traditional Repeater only has 2 ports, whereas Kevin needs a multi-port shared bus.',
+          'router': 'A Router separates networks and drops broadcasts—the opposite of Kevin’s chaos box.',
           'firewall': 'A Firewall blocks traffic instead of blindly broadcasting it everywhere.',
-          'access-point': 'Kevin wants wired Ethernet port mirroring/flooding via a classic multi-port Hub.'
+          'access-point': 'Kevin wants wired Ethernet port flooding via a classic multi-port Hub.'
         }
       },
       {
         id: '1048',
-        dept: '🏗️ Underground Tunnel',
+        dept: '🏗️ Fiber Tunnel',
         avatar: '👷',
         caller: 'Facilities Chief Dan',
-        text: '"Our fiber-optic link between Building A and Building B is losing optical light intensity over a massive 40-kilometer stretch. We need a mid-tunnel device to amplify and clean the raw signal."',
+        text: '"Our fiber link between Building A and Building B is losing light intensity over a massive 40km stretch. Boost the raw signal!"',
         clue: 'Pure Layer 1 signal regeneration over long physical distances.',
-        leftIcon: '🏢', leftLabel: 'Building A',
+        leftIcon: '🏢', leftLabel: 'Bldg A',
         rightIcon: '🏗️', rightLabel: '40km Link',
         answer: 'repeater',
-        successMsg: 'Crystal clear! The Optical Repeater refreshed the fading light pulses mid-tunnel so Building B receives 100% crisp data.',
+        successMsg: 'Crystal clear! The Optical Repeater refreshed the fading light pulses mid-tunnel so Building B gets 100% crisp data.',
         failHints: {
           'hub': 'A Hub is an indoor multi-port LAN device, not a long-haul point-to-point signal regenerator.',
           'switch': 'You don’t need multi-port MAC switching inside a single point-to-point tunnel cable.',
@@ -805,20 +866,20 @@
       },
       {
         id: '1049',
-        dept: '☕ Café & Guest Lounge',
-        avatar: ' barista',
-        caller: 'Lobby Receptionist Mia',
-        text: '"Visiting clients keep asking for the \'Guest_WiFi\' password in the lobby, but our main wireless signal barely reaches past the elevator!"',
-        clue: 'Needs to extend wireless 802.11 coverage to a dead zone using a wired Ethernet drop.',
-        leftIcon: '☕', leftLabel: 'Guest Laptops',
+        dept: '☕ Guest Lounge',
+        avatar: '🧑‍🍳',
+        caller: 'Receptionist Mia',
+        text: '"Visiting clients keep asking for \'Guest_WiFi\' in the lobby, but our main wireless signal barely reaches past the elevator!"',
+        clue: 'Needs to extend wireless 802.11 coverage to a dead zone using a wired drop.',
+        leftIcon: '☕', leftLabel: 'Guest Phone',
         rightIcon: '🧵', rightLabel: 'Ceiling Drop',
         answer: 'access-point',
-        successMsg: 'Full bars! Mounting a ceiling Access Point wiped out the lobby dead zone and boosted guest morale (and espresso sales).',
+        successMsg: 'Full bars! Mounting a ceiling Access Point wiped out the lobby dead zone and boosted guest morale.',
         failHints: {
-          'repeater': 'A wired Ethernet Repeater doesn’t broadcast Wi-Fi radio waves to laptops and phones.',
+          'repeater': 'A wired Ethernet Repeater doesn’t broadcast Wi-Fi radio waves to smartphones.',
           'hub': 'Guests can’t plug Ethernet cables into their smartphones while holding a latte!',
           'switch': 'A Switch gives more wired ports, not wireless radio coverage.',
-          'router': 'You don’t need a whole new Internet gateway—just an Access Point wired back to your main switch.',
+          'router': 'You don’t need a new Internet gateway—just an Access Point wired back to your switch.',
           'firewall': 'A Firewall inspects packets; it doesn’t fix Wi-Fi dead zones.'
         }
       },
@@ -826,17 +887,17 @@
         id: '1050',
         dept: '🎮 Esports Arena',
         avatar: '🎧',
-        caller: 'Tournament Admin Zeke',
-        text: '"24 gaming PCs are in a LAN tournament! Zero lag allowed—each PC needs dedicated full-duplex bandwidth with zero packet collisions between players."',
-        clue: 'Each port acts as its own collision domain using dedicated Layer 2 frame switching.',
+        caller: 'Admin Zeke',
+        text: '"24 gaming PCs are in a LAN tournament! Zero lag allowed—each PC needs dedicated full-duplex bandwidth with zero collisions."',
+        clue: 'Each port acts as its own collision domain using dedicated Layer 2 switching.',
         leftIcon: '🕹️', leftLabel: '24 Gamers',
-        rightIcon: '⚡', rightLabel: 'Zero Collisions',
+        rightIcon: '⚡', rightLabel: '0 Collisions',
         answer: 'switch',
         successMsg: 'GG EZ! A 24-port Gigabit Switch gave every gamer a dedicated collision-free lane with sub-1ms ping.',
         failHints: {
-          'hub': 'NOOO! Putting 24 gamers on a shared Hub would cause instant packet collisions and rage-quits!',
+          'hub': 'NOOO! Putting 24 gamers on a shared Hub causes instant packet collisions and rage-quits!',
           'repeater': 'A 2-port Repeater can’t connect 24 gaming rigs together.',
-          'router': 'All 24 PCs are on the same local tournament LAN—a Layer 2 Switch handles high-speed local switching best.',
+          'router': 'All 24 PCs are on the same local tournament LAN—a Layer 2 Switch is best.',
           'firewall': 'Deep packet inspection adds latency; they need fast local Layer 2 switching.',
           'access-point': 'Pro esports players demand wired Ethernet switching to avoid wireless interference!'
         }
@@ -846,15 +907,15 @@
         dept: '🏥 Clinic Compliance',
         avatar: '🩺',
         caller: 'Dr. Patel',
-        text: '"New privacy laws require us to block staff PCs from visiting sketchy torrent sites and prevent unauthorized external traffic from reaching our patient database server."',
-        clue: 'Needs application/port filtering and strict inbound/outbound security policy enforcement.',
+        text: '"Privacy laws require us to block staff PCs from sketchy torrent ports and stop unauthorized traffic from hitting our patient DB."',
+        clue: 'Needs port/protocol filtering and strict security policy enforcement.',
         leftIcon: '🏥', leftLabel: 'Clinic LAN',
-        rightIcon: '🔒', rightLabel: 'Blocked Threats',
+        rightIcon: '🔒', rightLabel: 'Patient DB',
         answer: 'firewall',
-        successMsg: 'HIPAA compliant! The Firewall blocked torrent ports and locked down the patient database tighter than Fort Knox.',
+        successMsg: 'Compliant! The Firewall blocked torrent ports and locked down the patient database tighter than Fort Knox.',
         failHints: {
-          'router': 'A basic Router happily forwards torrent packets unless a Firewall enforces security policies!',
-          'switch': 'Switches forward local frames by MAC address—they don’t filter sketchy websites or block exploits.',
+          'router': 'A basic Router happily forwards torrent packets unless a Firewall enforces security rules!',
+          'switch': 'Switches forward local frames by MAC address—they don’t filter ports or block exploits.',
           'hub': 'A Hub broadcasts patient records to everyone—a compliance nightmare!',
           'repeater': 'A Repeater just boosts raw electrical signals without inspecting content.',
           'access-point': 'An Access Point provides Wi-Fi, not deep security policy filtering.'
@@ -865,43 +926,40 @@
         dept: '🏫 University Campus',
         avatar: '🎓',
         caller: 'Campus IT Director',
-        text: '"The Engineering VLAN (10.10.0.0/16) and the Student Dorm VLAN (10.20.0.0/16) cannot communicate with each other! We need inter-VLAN IP routing."',
+        text: '"The Engineering VLAN (10.10.0.0/16) and Student Dorm VLAN (10.20.0.0/16) cannot talk to each other! We need inter-VLAN IP routing."',
         clue: 'Connecting two separate IP subnets requires Layer 3 path determination.',
         leftIcon: '🔬', leftLabel: '10.10.x.x',
         rightIcon: '🏠', rightLabel: '10.20.x.x',
         answer: 'router',
-        successMsg: 'A+ Grade! The Router bridged the two IP subnets cleanly so engineering students can finally submit assignments from their dorms.',
+        successMsg: 'A+ Grade! The Router bridged the two IP subnets cleanly so students can submit assignments from their dorms.',
         failHints: {
           'hub': 'A Layer 1 Hub has no concept of IP subnets or VLANs.',
           'repeater': 'Repeaters only amplify physical signals, not route between IP networks.',
-          'switch': 'A standard Layer 2 Switch keeps VLANs isolated—you need Layer 3 routing to pass traffic between separate IP subnets.',
-          'firewall': 'While firewalls can filter traffic, a Router is the core device designed for inter-subnet IP routing.',
+          'switch': 'A standard Layer 2 Switch keeps VLANs isolated—you need Layer 3 routing between IP subnets.',
+          'firewall': 'A Router is the core Layer 3 device designed for inter-subnet IP routing.',
           'access-point': 'An Access Point operates at Layer 1/2 for Wi-Fi, not Layer 3 IP routing.'
         }
       },
       {
         id: '1053',
-        dept: '📦 Retro Tech Museum',
-        avatar: '🏛️',
+        dept: '🏛️ Tech Museum',
+        avatar: '📦',
         caller: 'Curator Arthur',
-        text: '"We’re restoring a 1995 vintage Ethernet exhibit! We want 4 classic beige PCs to share a single half-duplex collision domain just like the early days of networking."',
+        text: '"We’re restoring a 1995 vintage Ethernet exhibit! We want 4 beige PCs to share a single half-duplex collision domain like the old days."',
         clue: 'Multi-port Layer 1 device with no MAC table and shared bandwidth across all ports.',
-        leftIcon: '💾', leftLabel: '1995 PC #1',
+        leftIcon: '💾', leftLabel: '1995 PCs',
         rightIcon: '🕰️', rightLabel: 'Shared Bus',
         answer: 'hub',
-        successMsg: 'Historical accuracy 100%! The blinky amber collision LED on that vintage Hub is glowing like it’s 1995 all over again.',
+        successMsg: 'Historical accuracy 100%! The amber collision LED on that vintage Hub is blinking like it’s 1995 all over again.',
         failHints: {
-          'switch': 'A Switch is too modern and eliminates collisions—Curator Arthur wants authentic 1995 collision chaos!',
-          'router': 'A Router separates collision domains and routes IP packets—too advanced for this simple shared-bus exhibit.',
+          'switch': 'A Switch is too modern and eliminates collisions—Arthur wants authentic 1995 collision chaos!',
+          'router': 'A Router separates collision domains and routes IP packets—too advanced for this exhibit.',
           'firewall': 'No cybersecurity bouncers needed in the 1995 offline museum exhibit!',
           'repeater': 'A basic Repeater only connects two cable ends, not 4 PCs in a star topology.',
-          'access-point': 'Wi-Fi wasn’t even standardized until 1997—Arthur needs a wired Ethernet Hub!'
+          'access-point': 'Wi-Fi wasn’t standardized until 1997—Arthur needs a wired Ethernet Hub!'
         }
       }
     ];
-
-    // Fix emoji typo in scenario 1049
-    SCENARIOS[7].avatar = '🧑‍🍳';
 
     // ==================== 4. GAME STATE ====================
     let gameState = {
@@ -919,9 +977,11 @@
       renderDeviceCards();
       renderFieldManual();
 
-      // Allow Enter key on start screen input
       document.getElementById('learnerNameInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') startGame();
+        if (e.key === 'Enter') {
+          e.target.blur(); // Dismiss mobile keyboard cleanly
+          startGame();
+        }
       });
     });
 
@@ -930,12 +990,12 @@
       document.getElementById('toastMessage').textContent = message;
       document.getElementById('toastIcon').textContent = icon;
       
-      banner.classList.remove('translate-y-24', 'opacity-0');
+      banner.classList.remove('translate-y-28', 'opacity-0');
       banner.classList.add('translate-y-0', 'opacity-100');
 
       clearTimeout(window.toastTimer);
       window.toastTimer = setTimeout(() => {
-        banner.classList.add('translate-y-24', 'opacity-0');
+        banner.classList.add('translate-y-28', 'opacity-0');
         banner.classList.remove('translate-y-0', 'opacity-100');
       }, 3200);
     }
@@ -945,32 +1005,34 @@
       if (show) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
       } else {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
+        document.body.style.overflow = '';
       }
     }
 
     function renderFieldManual() {
       const grid = document.getElementById('manualContentGrid');
       grid.innerHTML = DEVICES.map(dev => `
-        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0">
                   ${dev.svg}
                 </div>
-                <div>
-                  <h4 class="font-display font-bold text-white text-base">${dev.name}</h4>
-                  <span class="text-[11px] font-mono text-slate-400">${dev.tagline}</span>
+                <div class="min-w-0">
+                  <h4 class="font-display font-bold text-white text-sm sm:text-base truncate">${dev.name}</h4>
+                  <span class="text-[11px] font-mono text-slate-400 block truncate">${dev.tagline}</span>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold ${dev.badgeClass}">
+              <span class="px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold shrink-0 ${dev.badgeClass}">
                 ${dev.layer}
               </span>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed mt-2">
+            <p class="text-xs text-slate-300 leading-relaxed mt-1.5">
               ${dev.description}
             </p>
           </div>
@@ -982,21 +1044,27 @@
       const grid = document.getElementById('deviceGrid');
       grid.innerHTML = DEVICES.map(dev => `
         <button 
+          type="button"
           id="btn-device-${dev.id}"
           onclick="handleDeviceChoice('${dev.id}')"
-          class="device-card text-left bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center gap-3.5 relative overflow-hidden cursor-pointer group"
+          class="device-card text-left bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3.5 relative overflow-hidden cursor-pointer group"
         >
-          <div class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 group-hover:border-slate-700 flex items-center justify-center shrink-0 transition">
-            ${dev.svg}
+          <div class="w-full sm:w-auto flex items-center justify-between">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center shrink-0">
+              ${dev.svg}
+            </div>
+            <span class="sm:hidden px-2 py-0.5 rounded border text-[10px] font-mono ${dev.badgeClass}">
+              ${dev.layer}
+            </span>
           </div>
-          <div class="min-w-0 flex-1">
+          <div class="min-w-0 w-full flex-1">
             <div class="flex items-center justify-between gap-2 mb-0.5">
-              <span class="font-display font-bold text-white text-base truncate">${dev.name}</span>
-              <span class="px-2 py-0.5 rounded border text-[10px] font-mono shrink-0 ${dev.badgeClass}">
-                ${dev.layer.split('•')[0].trim()}
+              <span class="font-display font-bold text-white text-sm sm:text-base truncate">${dev.name}</span>
+              <span class="hidden sm:inline-block px-2 py-0.5 rounded border text-[10px] font-mono shrink-0 ${dev.badgeClass}">
+                ${dev.layer}
               </span>
             </div>
-            <p class="text-xs text-slate-400 truncate">${dev.tagline}</p>
+            <p class="text-[11px] sm:text-xs text-slate-400 leading-tight line-clamp-1">${dev.tagline}</p>
           </div>
         </button>
       `).join('');
@@ -1019,11 +1087,11 @@
 
       errMsg.classList.add('hidden');
       input.classList.remove('border-rose-500');
+      input.blur();
 
       initAudio();
       playSuccessSound();
 
-      // Shuffle scenarios slightly while keeping balanced variety
       gameState = {
         learnerName: nameVal,
         currentIndex: 0,
@@ -1039,6 +1107,7 @@
       document.getElementById('resultScreen').classList.add('hidden');
       document.getElementById('gameScreen').classList.remove('hidden');
 
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       loadScenario();
     }
 
@@ -1052,6 +1121,7 @@
       const pct = Math.round((gameState.currentIndex / total) * 100);
       document.getElementById('progressPercentText').textContent = `${pct}%`;
       document.getElementById('progressBarFill').style.width = `${pct}%`;
+      document.getElementById('mobileProgressBarFill').style.width = `${pct}%`;
       document.getElementById('scoreDisplay').textContent = gameState.score;
       document.getElementById('streakDisplay').textContent = `🔥 ${gameState.streak}x`;
 
@@ -1063,21 +1133,32 @@
       document.getElementById('scenarioText').textContent = q.text;
       document.getElementById('clueText').textContent = `Field Note: ${q.clue}`;
 
-      // Mini Diagram
-      document.getElementById('leftNodeIcon').textContent = q.leftIcon;
-      document.getElementById('leftNodeLabel').textContent = q.leftLabel;
-      document.getElementById('rightNodeIcon').textContent = q.rightIcon;
-      document.getElementById('rightNodeLabel').textContent = q.rightLabel;
+      // Update SVG Topology Diagram
+      document.getElementById('svgLeftIcon').textContent = q.leftIcon;
+      document.getElementById('svgLeftLabel').textContent = q.leftLabel;
+      document.getElementById('svgRightIcon').textContent = q.rightIcon;
+      document.getElementById('svgRightLabel').textContent = q.rightLabel;
       
-      const mysterySlot = document.getElementById('mysterySlot');
-      mysterySlot.innerHTML = '?';
-      mysterySlot.className = 'z-10 w-12 h-12 rounded-xl border-2 border-dashed border-sky-400/70 bg-sky-500/10 flex items-center justify-center text-sky-400 font-display font-bold text-lg shadow-lg';
+      const slotBox = document.getElementById('svgSlotBox');
+      const slotText = document.getElementById('svgSlotText');
+      const slotLabel = document.getElementById('svgSlotLabel');
+      const statusTag = document.getElementById('topologyStatusTag');
+
+      slotBox.setAttribute('fill', 'rgba(14,165,233,0.12)');
+      slotBox.setAttribute('stroke', '#38bdf8');
+      slotBox.setAttribute('stroke-dasharray', '4 3');
+      slotText.textContent = '?';
+      slotText.setAttribute('fill', '#38bdf8');
+      slotLabel.textContent = 'Deploy Here';
+      slotLabel.setAttribute('fill', '#38bdf8');
+      statusTag.textContent = '● Link Fault';
+      statusTag.className = 'text-[9px] font-mono text-amber-400 uppercase';
 
       // Reset Device Buttons
       DEVICES.forEach(dev => {
         const btn = document.getElementById(`btn-device-${dev.id}`);
         btn.disabled = false;
-        btn.className = 'device-card text-left bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center gap-3.5 relative overflow-hidden cursor-pointer group';
+        btn.className = 'device-card text-left bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3.5 relative overflow-hidden cursor-pointer group';
       });
 
       // Hide Feedback Panel
@@ -1098,18 +1179,29 @@
         const btn = document.getElementById(`btn-device-${dev.id}`);
         btn.disabled = true;
         if (dev.id === q.answer) {
-          btn.className = 'text-left bg-emerald-950/60 border-2 border-emerald-400 rounded-2xl p-4 flex items-center gap-3.5 relative overflow-hidden shadow-[0_0_20px_rgba(16,185,129,0.25)]';
+          btn.className = 'device-card text-left bg-emerald-950/70 border-2 border-emerald-400 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3.5 relative overflow-hidden shadow-[0_0_20px_rgba(16,185,129,0.25)]';
         } else if (dev.id === selectedId && !isCorrect) {
-          btn.className = 'text-left bg-rose-950/60 border-2 border-rose-500 rounded-2xl p-4 flex items-center gap-3.5 relative overflow-hidden animate-shake';
+          btn.className = 'device-card text-left bg-rose-950/70 border-2 border-rose-500 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3.5 relative overflow-hidden animate-shake';
         } else {
-          btn.className = 'text-left bg-slate-900/40 border border-slate-800/50 opacity-50 rounded-2xl p-4 flex items-center gap-3.5 relative overflow-hidden';
+          btn.className = 'device-card text-left bg-slate-900/40 border border-slate-800/50 opacity-45 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3.5 relative overflow-hidden';
         }
       });
 
-      // Update Mystery Slot in Topology Diagram
-      const mysterySlot = document.getElementById('mysterySlot');
-      mysterySlot.innerHTML = correctDevice.svg;
-      mysterySlot.className = 'z-10 w-12 h-12 rounded-xl border-2 border-emerald-400 bg-emerald-500/20 flex items-center justify-center shadow-lg';
+      // Update SVG Topology Slot
+      const slotBox = document.getElementById('svgSlotBox');
+      const slotText = document.getElementById('svgSlotText');
+      const slotLabel = document.getElementById('svgSlotLabel');
+      const statusTag = document.getElementById('topologyStatusTag');
+
+      slotBox.setAttribute('fill', 'rgba(16,185,129,0.2)');
+      slotBox.setAttribute('stroke', '#10b981');
+      slotBox.removeAttribute('stroke-dasharray');
+      slotText.textContent = '✓';
+      slotText.setAttribute('fill', '#10b981');
+      slotLabel.textContent = correctDevice.name;
+      slotLabel.setAttribute('fill', '#10b981');
+      statusTag.textContent = '● Restored';
+      statusTag.className = 'text-[9px] font-mono text-emerald-400 uppercase';
 
       // Feedback Panel UI
       const panel = document.getElementById('feedbackPanel');
@@ -1128,77 +1220,79 @@
         const pointsEarned = 100 + (gameState.streak > 1 ? (gameState.streak - 1) * 20 : 0);
         gameState.score += pointsEarned;
 
-        panel.className = 'rounded-2xl p-5 sm:p-6 border border-emerald-500/40 bg-emerald-950/40 shadow-2xl transition-all animate-pop';
-        icon.className = 'w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-2xl shrink-0';
+        panel.className = 'rounded-2xl p-4 sm:p-6 border border-emerald-500/40 bg-emerald-950/50 shadow-2xl transition-all animate-pop mb-4';
+        icon.className = 'w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-xl shrink-0';
         icon.textContent = '🎉';
-        title.textContent = `Ticket Resolved! (${correctDevice.name})`;
-        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300';
+        title.textContent = `Resolved! (${correctDevice.name})`;
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300';
         badge.textContent = `+${pointsEarned} PTS`;
         explanation.textContent = q.successMsg;
       } else {
         playErrorSound();
         gameState.streak = 0;
 
-        panel.className = 'rounded-2xl p-5 sm:p-6 border border-rose-500/40 bg-rose-950/40 shadow-2xl transition-all animate-pop';
-        icon.className = 'w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-2xl shrink-0';
+        panel.className = 'rounded-2xl p-4 sm:p-6 border border-rose-500/40 bg-rose-950/50 shadow-2xl transition-all animate-pop mb-4';
+        icon.className = 'w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-xl shrink-0';
         icon.textContent = '💥';
-        title.textContent = `Oops! ${selectedDevice.name} caused a meltdown!`;
-        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-rose-500/20 text-rose-300';
+        title.textContent = `${selectedDevice.name} caused a meltdown!`;
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-500/20 text-rose-300';
         badge.textContent = `0 PTS • Streak Reset`;
         const specificHint = q.failHints[selectedId] || `A ${selectedDevice.name} isn't suited for this task.`;
-        explanation.innerHTML = `${specificHint} <strong class="text-emerald-300 block mt-1">Correct Device: ${correctDevice.name} (${correctDevice.layer})</strong>`;
+        explanation.innerHTML = `${specificHint} <strong class="text-emerald-300 block mt-1.5">Correct Device: ${correctDevice.name} (${correctDevice.fullLayer})</strong>`;
       }
 
-      // Update HUD immediately
+      // Update HUD
       document.getElementById('scoreDisplay').textContent = gameState.score;
       document.getElementById('streakDisplay').textContent = `🔥 ${gameState.streak}x`;
 
-      // Update Next button text on last question
+      // Update Next button text
       if (gameState.currentIndex === gameState.shuffledScenarios.length - 1) {
         nextBtn.textContent = 'Claim Certificate 🏆';
       } else {
         nextBtn.textContent = 'Next Ticket →';
       }
 
-      // Scroll gently into view on smaller screens
+      // Auto-scroll smoothly on mobile so feedback + Next button are immediately reachable
       setTimeout(() => {
         panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 100);
+      }, 120);
     }
 
     function nextQuestion() {
       gameState.currentIndex += 1;
       if (gameState.currentIndex < gameState.shuffledScenarios.length) {
         loadScenario();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         finishGame();
       }
     }
 
     function confirmResetToHome() {
-      // Directly go back to start screen cleanly
       document.getElementById('gameScreen').classList.add('hidden');
       document.getElementById('resultScreen').classList.add('hidden');
       document.getElementById('startScreen').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function restartGame() {
       document.getElementById('resultScreen').classList.add('hidden');
       document.getElementById('startScreen').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== 7. COMPLETION & CERTIFICATE GENERATION ====================
+    // ==================== 7. COMPLETION & HIGH-DPI CERTIFICATE GENERATION ====================
     function getRankDetails(correct, total) {
       const pct = Math.round((correct / total) * 100);
       if (pct === 100) {
         return {
           title: 'Grand Wizard of Packets',
-          subtitle: 'Flawless 100% score! Not a single dropped frame or broadcast storm on your watch.'
+          subtitle: 'Flawless 100% score! Zero dropped frames or broadcast storms on your watch.'
         };
       } else if (pct >= 80) {
         return {
           title: 'Senior Network Architect',
-          subtitle: 'Outstanding diagnostic instincts! You kept the office online and the hackers out.'
+          subtitle: 'Outstanding diagnostic instincts! You kept the office online and hackers out.'
         };
       } else if (pct >= 55) {
         return {
@@ -1208,7 +1302,7 @@
       } else {
         return {
           title: 'Brave IT Support Intern',
-          subtitle: 'You survived your first chaotic shift! Check the Field Manual and try for an even higher rank.'
+          subtitle: 'You survived your first chaotic shift! Check the Cheat Sheet and try for a higher rank.'
         };
       }
     }
@@ -1233,6 +1327,7 @@
 
       updateShareTextPreview(rank.title);
       drawCertificateCanvas();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function updateCertificateName(newName) {
@@ -1245,16 +1340,16 @@
     }
 
     function updateShareTextPreview(rankTitle) {
-      const shareStr = `🏆 I just completed "Packet Panic: Network Device Rescue" with ${gameState.score} pts (${rankTitle}) under Lecturer Mr. Tin Htoo Zaw! #Networking #ITSupport #PacketPanic`;
+      const shareStr = `🏆 I just completed "Packet Panic: Network Device Rescue" with ${gameState.score} pts (${rankTitle}) under Lecturer Mr. Tin Htoo Zaw! #Networking #PacketPanic`;
       document.getElementById('shareTextPreview').textContent = shareStr;
     }
 
-    // Draw High-Resolution Certificate onto HTML5 Canvas
+    // High-DPI 1600x1130 Certificate Renderer
     function drawCertificateCanvas() {
       const canvas = document.getElementById('certificateCanvas');
       const ctx = canvas.getContext('2d');
-      const W = canvas.width;  // 1200
-      const H = canvas.height; // 850
+      const W = canvas.width;  // 1600
+      const H = canvas.height; // 1130
 
       // 1. Rich Dark Navy & Slate Royal Background
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
@@ -1266,14 +1361,14 @@
 
       // Subtle geometric circuit pattern lines in background
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
-      ctx.lineWidth = 1.5;
-      for (let i = 0; i < W; i += 60) {
+      ctx.lineWidth = 2;
+      for (let i = 0; i < W; i += 80) {
         ctx.beginPath();
         ctx.moveTo(i, 0);
         ctx.lineTo(i, H);
         ctx.stroke();
       }
-      for (let j = 0; j < H; j += 60) {
+      for (let j = 0; j < H; j += 80) {
         ctx.beginPath();
         ctx.moveTo(0, j);
         ctx.lineTo(W, j);
@@ -1287,24 +1382,24 @@
       goldGrad.addColorStop(1, '#d97706');
 
       ctx.strokeStyle = goldGrad;
-      ctx.lineWidth = 8;
-      ctx.strokeRect(28, 28, W - 56, H - 56);
+      ctx.lineWidth = 10;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
 
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(44, 44, W - 88, H - 88);
+      ctx.lineWidth = 3;
+      ctx.strokeRect(58, 58, W - 116, H - 116);
 
       // Corner Accent Diamonds
       const corners = [
-        [44, 44], [W - 44, 44], [44, H - 44], [W - 44, H - 44]
+        [58, 58], [W - 58, 58], [58, H - 58], [W - 58, H - 58]
       ];
       ctx.fillStyle = '#f59e0b';
       corners.forEach(([cx, cy]) => {
         ctx.beginPath();
-        ctx.moveTo(cx, cy - 10);
-        ctx.lineTo(cx + 10, cy);
-        ctx.lineTo(cx, cy + 10);
-        ctx.lineTo(cx - 10, cy);
+        ctx.moveTo(cx, cy - 14);
+        ctx.lineTo(cx + 14, cy);
+        ctx.lineTo(cx, cy + 14);
+        ctx.lineTo(cx - 14, cy);
         ctx.closePath();
         ctx.fill();
       });
@@ -1312,39 +1407,44 @@
       // 3. Top Header Emblem & Academy Title
       ctx.textAlign = 'center';
       ctx.fillStyle = '#38bdf8';
-      ctx.font = 'bold 18px "JetBrains Mono", monospace';
-      ctx.fillText('PACKET PANIC • NETWORK ENGINEERING SIMULATION', W / 2, 110);
+      ctx.font = 'bold 24px "JetBrains Mono", monospace';
+      ctx.fillText('PACKET PANIC • NETWORK ENGINEERING SIMULATION', W / 2, 145);
 
       // Main Certificate Title
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 54px "Playfair Display", Georgia, serif';
-      ctx.fillText('Certificate of Network Mastery', W / 2, 178);
+      ctx.font = 'bold 72px "Playfair Display", Georgia, serif';
+      ctx.fillText('Certificate of Network Mastery', W / 2, 238);
 
       // Decorative Divider Line
       ctx.strokeStyle = goldGrad;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(W / 2 - 220, 204);
-      ctx.lineTo(W / 2 + 220, 204);
+      ctx.moveTo(W / 2 - 290, 272);
+      ctx.lineTo(W / 2 + 290, 272);
       ctx.stroke();
 
       // 4. Presentation Subtitle
       ctx.fillStyle = '#94a3b8';
-      ctx.font = 'italic 22px "Inter", sans-serif';
-      ctx.fillText('This official credential is proudly awarded to', W / 2, 260);
+      ctx.font = 'italic 30px "Inter", sans-serif';
+      ctx.fillText('This official credential is proudly awarded to', W / 2, 345);
 
-      // 5. Custom Learner Name (Hero Typography)
+      // 5. Custom Learner Name (Auto-scaled if very long)
+      let nameFontSize = 78;
+      ctx.font = `bold ${nameFontSize}px "Space Grotesk", sans-serif`;
+      while (ctx.measureText(gameState.learnerName).width > W - 260 && nameFontSize > 42) {
+        nameFontSize -= 4;
+        ctx.font = `bold ${nameFontSize}px "Space Grotesk", sans-serif`;
+      }
       ctx.fillStyle = '#fde68a';
-      ctx.font = 'bold 58px "Space Grotesk", sans-serif';
-      ctx.fillText(gameState.learnerName, W / 2, 338);
+      ctx.fillText(gameState.learnerName, W / 2, 448);
 
       // Underline beneath Learner Name
-      const nameWidth = Math.min(Math.max(ctx.measureText(gameState.learnerName).width + 80, 340), 780);
+      const nameWidth = Math.min(Math.max(ctx.measureText(gameState.learnerName).width + 100, 440), 1060);
       ctx.strokeStyle = 'rgba(253, 230, 138, 0.45)';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(W / 2 - nameWidth / 2, 358);
-      ctx.lineTo(W / 2 + nameWidth / 2, 358);
+      ctx.moveTo(W / 2 - nameWidth / 2, 474);
+      ctx.lineTo(W / 2 + nameWidth / 2, 474);
       ctx.stroke();
 
       // 6. Achievement Description
@@ -1353,96 +1453,94 @@
       const rank = getRankDetails(gameState.correctCount, total);
 
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = '21px "Inter", sans-serif';
-      ctx.fillText('For successfully diagnosing real-world network infrastructure crises and mastering', W / 2, 412);
-      ctx.fillText('Repeater, Hub, Switch, Router, Firewall, and Wireless Access Point deployment.', W / 2, 444);
+      ctx.font = '28px "Inter", sans-serif';
+      ctx.fillText('For successfully diagnosing real-world network infrastructure crises and mastering', W / 2, 548);
+      ctx.fillText('Repeater, Hub, Switch, Router, Firewall, and Wireless Access Point deployment.', W / 2, 592);
 
       // 7. Score & Rank Pill Box
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
-      ctx.lineWidth = 2;
-      roundRect(ctx, W / 2 - 340, 480, 680, 64, 16, true, true);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 3;
+      roundRect(ctx, W / 2 - 470, 640, 940, 84, 20, true, true);
 
       ctx.fillStyle = '#38bdf8';
-      ctx.font = 'bold 20px "JetBrains Mono", monospace';
-      ctx.fillText(`RANK: ${rank.title.toUpperCase()}  •  SCORE: ${gameState.score} PTS (${accuracy}%)`, W / 2, 520);
+      ctx.font = 'bold 26px "JetBrains Mono", monospace';
+      ctx.fillText(`RANK: ${rank.title.toUpperCase()}  •  SCORE: ${gameState.score} PTS (${accuracy}%)`, W / 2, 692);
 
       // 8. Bottom Signatures & Official Seal
-      const footerY = 695;
+      const footerY = 925;
 
-      // Left Column: Date & Verification ID
+      // Left Column: Date
       const today = new Date().toLocaleDateString('en-US', {
         year: 'numeric', month: 'long', day: 'numeric'
       });
       ctx.textAlign = 'center';
       ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 20px "Inter", sans-serif';
-      ctx.fillText(today, 270, footerY - 12);
+      ctx.font = 'bold 26px "Inter", sans-serif';
+      ctx.fillText(today, 350, footerY - 16);
 
       ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(140, footerY);
-      ctx.lineTo(400, footerY);
+      ctx.moveTo(175, footerY);
+      ctx.lineTo(525, footerY);
       ctx.stroke();
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '15px "JetBrains Mono", monospace';
-      ctx.fillText('DATE OF COMPLETION', 270, footerY + 26);
+      ctx.font = '20px "JetBrains Mono", monospace';
+      ctx.fillText('DATE OF COMPLETION', 350, footerY + 34);
 
       // Center Seal Emblem
-      drawGoldSeal(ctx, W / 2, footerY - 15);
+      drawGoldSeal(ctx, W / 2, footerY - 18);
 
       // Right Column: Lecturer Mr. Tin Htoo Zaw Signature
       ctx.textAlign = 'center';
-      // Stylized Cursive Signature
       ctx.fillStyle = '#38bdf8';
-      ctx.font = 'italic bold 32px "Playfair Display", Georgia, serif';
-      ctx.fillText('Tin Htoo Zaw', W - 270, footerY - 16);
+      ctx.font = 'italic bold 42px "Playfair Display", Georgia, serif';
+      ctx.fillText('Tin Htoo Zaw', W - 350, footerY - 20);
 
       ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(W - 410, footerY);
-      ctx.lineTo(W - 130, footerY);
+      ctx.moveTo(W - 535, footerY);
+      ctx.lineTo(W - 165, footerY);
       ctx.stroke();
 
       ctx.fillStyle = '#fde68a';
-      ctx.font = 'bold 17px "Inter", sans-serif';
-      ctx.fillText('Lecturer: Mr. Tin Htoo Zaw', W - 270, footerY + 26);
+      ctx.font = 'bold 23px "Inter", sans-serif';
+      ctx.fillText('Lecturer: Mr. Tin Htoo Zaw', W - 350, footerY + 35);
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '13px "JetBrains Mono", monospace';
-      ctx.fillText('COURSE INSTRUCTOR & NETWORK MENTOR', W - 270, footerY + 48);
+      ctx.font = '17px "JetBrains Mono", monospace';
+      ctx.fillText('COURSE INSTRUCTOR & NETWORK MENTOR', W - 350, footerY + 64);
     }
 
     function drawGoldSeal(ctx, cx, cy) {
       ctx.save();
-      // Outer jagged/glowing circle
       ctx.beginPath();
-      ctx.arc(cx, cy, 52, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.15)';
+      ctx.arc(cx, cy, 68, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
       ctx.fill();
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 4;
       ctx.strokeStyle = '#f59e0b';
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
-      ctx.lineWidth = 1.5;
+      ctx.arc(cx, cy, 55, 0, Math.PI * 2);
+      ctx.lineWidth = 2;
       ctx.strokeStyle = '#fde68a';
       ctx.stroke();
 
       ctx.fillStyle = '#fde68a';
       ctx.textAlign = 'center';
-      ctx.font = 'bold 12px "JetBrains Mono", monospace';
-      ctx.fillText('VERIFIED', cx, cy - 8);
-      ctx.font = 'bold 14px "Space Grotesk", sans-serif';
+      ctx.font = 'bold 16px "JetBrains Mono", monospace';
+      ctx.fillText('VERIFIED', cx, cy - 10);
+      ctx.font = 'bold 19px "Space Grotesk", sans-serif';
       ctx.fillStyle = '#38bdf8';
-      ctx.fillText('OSI MASTER', cx, cy + 10);
+      ctx.fillText('OSI MASTER', cx, cy + 14);
       ctx.fillStyle = '#f59e0b';
-      ctx.font = '11px "JetBrains Mono", monospace';
-      ctx.fillText('★ ★ ★', cx, cy + 26);
+      ctx.font = '15px "JetBrains Mono", monospace';
+      ctx.fillText('★ ★ ★', cx, cy + 36);
       ctx.restore();
     }
 
@@ -1462,17 +1560,34 @@
       if (stroke) ctx.stroke();
     }
 
-    // ==================== 8. DOWNLOAD & SHARE FUNCTIONS ====================
+    // ==================== 8. MOBILE-FRIENDLY DOWNLOAD & SHARE ====================
     function downloadCertificate() {
       const canvas = document.getElementById('certificateCanvas');
-      const link = document.createElement('a');
       const safeName = gameState.learnerName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-      link.download = `Packet_Panic_Certificate_${safeName}.png`;
-      link.href = canvas.toDataURL('image/png');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('Certificate PNG downloaded!', '📥');
+      const fileName = `Packet_Panic_Certificate_${safeName}.png`;
+
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          // Fallback to dataURL
+          const link = document.createElement('a');
+          link.download = fileName;
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('Certificate PNG downloaded!', '📥');
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast('Certificate PNG saved! Check Downloads or Photos.', '📥');
+      }, 'image/png');
     }
 
     async function shareCertificate() {
@@ -1480,34 +1595,37 @@
       const rank = getRankDetails(gameState.correctCount, gameState.shuffledScenarios.length);
       const shareText = `🏆 I just earned my Network Device Mastery Certificate in "Packet Panic" with ${gameState.score} pts (${rank.title}) under Lecturer Mr. Tin Htoo Zaw!`;
 
-      // Try Web Share API with Image File if supported
+      // Web Share API Level 2 (Shares actual PNG image file to WhatsApp, LINE, Messenger, Photos on iOS & Android)
       if (navigator.share) {
         try {
           const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-          const file = new File([blob], 'Packet_Panic_Certificate.png', { type: 'image/png' });
+          if (blob) {
+            const safeName = gameState.learnerName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            const file = new File([blob], `Packet_Panic_Certificate_${safeName}.png`, { type: 'image/png' });
 
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: 'Packet Panic: Network Mastery Certificate',
-              text: shareText,
-              files: [file]
-            });
-            showToast('Shared successfully!', '🚀');
-            return;
-          } else {
-            await navigator.share({
-              title: 'Packet Panic: Network Mastery Certificate',
-              text: shareText
-            });
-            showToast('Achievement shared!', '🚀');
-            return;
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: 'Packet Panic: Network Mastery Certificate',
+                text: shareText,
+                files: [file]
+              });
+              showToast('Certificate shared!', '🚀');
+              return;
+            }
           }
+
+          await navigator.share({
+            title: 'Packet Panic: Network Mastery Certificate',
+            text: shareText
+          });
+          showToast('Achievement shared!', '🚀');
+          return;
         } catch (err) {
-          if (err.name === 'AbortError') return; // User canceled share sheet
+          if (err && err.name === 'AbortError') return; // User closed share sheet
         }
       }
 
-      // Fallback: Copy share text to clipboard
+      // Fallback if browser doesn't support Web Share API
       copyShareText();
     }
 
@@ -1515,11 +1633,13 @@
       const text = document.getElementById('shareTextPreview').textContent.trim();
       const tempInput = document.createElement('textarea');
       tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
       document.body.appendChild(tempInput);
       tempInput.select();
       document.execCommand('copy');
       document.body.removeChild(tempInput);
-      showToast('Achievement summary copied to clipboard! Ready to paste & share.', '📋');
+      showToast('Copied to clipboard! Paste anywhere to share.', '📋');
     }
 
     // ==================== 9. CONFETTI CELEBRATION ANIMATION ====================
@@ -1530,14 +1650,15 @@
       canvas.height = window.innerHeight;
 
       const colors = ['#38bdf8', '#10b981', '#f59e0b', '#a855f7', '#f43f5e', '#fde68a'];
-      const pieces = Array.from({ length: 130 }, () => ({
+      const count = window.innerWidth < 640 ? 85 : 130;
+      const pieces = Array.from({ length: count }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height - canvas.height,
-        w: Math.random() * 10 + 6,
-        h: Math.random() * 6 + 4,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 5 + 4,
         color: colors[Math.floor(Math.random() * colors.length)],
-        vy: Math.random() * 3 + 2.5,
-        vx: (Math.random() - 0.5) * 2.5,
+        vy: Math.random() * 3 + 2.4,
+        vx: (Math.random() - 0.5) * 2.2,
         rot: Math.random() * 360,
         vRot: (Math.random() - 0.5) * 8
       }));
@@ -1559,7 +1680,7 @@
         });
 
         frames++;
-        if (frames < 220) {
+        if (frames < 200) {
           requestAnimationFrame(animateConfetti);
         } else {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
